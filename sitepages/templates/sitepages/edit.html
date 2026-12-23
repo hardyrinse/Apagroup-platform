@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% load apa %}
+{% block title %}{% tr 'Edit content' 'Modifier le contenu' %}{% endblock %}
+{% block content %}
+<a href="{% url 'catalogue' lang %}">{% tr 'Publishing' 'Publication' %}</a>
+<h1>{% tr 'Edit content' 'Modifier le contenu' %}</h1>
+<p>{% tr 'Provide both languages. A second editor must review each change.' 'Renseignez les deux langues. Un autre éditeur doit relire chaque modification.' %}</p>
+{% if obj.image_id %}<img src="{% url 'image_preview' lang obj.image.key %}" alt="{% if lang == 'fr' %}{{ obj.alt_fr }}{% else %}{{ obj.alt_en }}{% endif %}" width="280" style="max-width:100%">{% endif %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+  {% if form.errors %}<p role="alert">{% tr "Please correct the errors below." "Veuillez corriger les erreurs ci-dessous." %}</p>{% endif %}
+  {{ form.as_div }}
+  <button>{% tr 'Save draft and preview' 'Enregistrer et prévisualiser' %}</button>
+</form>
+{% endblock %}

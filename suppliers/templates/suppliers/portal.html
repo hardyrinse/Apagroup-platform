@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load apa %}
+{% block title %}{% tr "Supplier profile" "Profil fournisseur" %}{% endblock %}
+{% block content %}
+<h1>{{ membership.organization.name }}</h1>
+<p>{% tr "Registration does not guarantee verification, an invitation or a contract." "L’inscription ne garantit ni la validation du dossier, ni une invitation, ni l’obtention d’un contrat." %}</p>
+<div class="grid">
+  <section class="card">
+    <h2>{% tr "Supplier profile" "Profil fournisseur" %}</h2>
+    <p>{% tr "Profile" "Profil" %} · {% if profile %}{% tr "Complete" "Complet" %}{% else %}{% tr "Incomplete" "Incomplet" %}{% endif %}</p>
+    <p>{% tr "Verification" "Vérification" %} · <strong>{% if profile %}{{ profile.status_label }}{% else %}{% tr "Registered" "Inscrit" %}{% endif %}</strong></p>
+    {% if profile %}
+      <p>{% tr "Updated" "Mis à jour" %} {{ profile.updated_at|date:"DATETIME_FORMAT" }} UTC</p>
+      {% if profile.can_edit %}
+        <a href="{% url 'supplier_index' lang %}?edit=1#edit">{% tr "Edit profile" "Modifier le profil" %}</a>
+      {% endif %}
+    {% endif %}
+  </section>
+  <section class="card">
+    <h2>{% tr "Invitations and offers" "Invitations et offres" %}</h2>
+    <p>{% tr "Review deadlines and track your submissions. Only invited, verified suppliers can submit quotations." "Consultez les échéances et suivez vos dépôts. Seuls les fournisseurs invités et vérifiés peuvent déposer des offres." %}</p>
+    <a href="/{{ lang }}/sourcing/" class="button">{% tr "See invitations" "Voir les invitations" %}</a>
+  </section>
+  <section class="card">
+    <h2>{% tr "Interests" "Marques d’intérêt" %}</h2>
+    <ul>{% for interest in interests %}
+      <li>{% if interest.link %}<a href="{{ interest.link }}">{{ interest.title }}</a>{% else %}{% tr "Archived opportunity" "Opportunité archivée" %}{% endif %} · {{ interest.created_at|date:"SHORT_DATE_FORMAT" }}</li>
+    {% empty %}<li>{% tr "No interests recorded." "Aucune manifestation d’intérêt." %}</li>{% endfor %}</ul>
+    <a href="{% tr '/en/opportunities/' '/fr/opportunites/' %}">{% tr "Explore opportunities" "Voir les opportunités" %}</a>
+  </section>
+</div>
+{% if editing %}
+  <section id="edit">
+    <h2>{% tr "Contacts and capabilities" "Coordonnées et compétences" %}</h2>
+    {% if form.errors %}<p role="alert">{% tr "Check the highlighted fields." "Vérifiez les champs indiqués." %}</p>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="version" value="{{ version }}">
+      {{ form.as_div }}
+      <button name="action" value="save">{% tr "Save profile" "Enregistrer le profil" %}</button>
+      {% if profile %}<a href="{% url 'supplier_index' lang %}">{% tr "Cancel" "Annuler" %}</a>{% endif %}
+    </form>
+  </section>
+{% elif profile %}
+  {% include "suppliers/summary.html" %}
+  {% if profile.can_edit %}
+    <section>
+      <h2>{% tr "Submit evidence" "Déposer un justificatif" %}</h2>
+      <p>{% tr "Verify your saved information above. Your profile will be locked during review." "Vérifiez les informations enregistrées ci-dessus. Votre profil sera verrouillé pendant l’examen." %}</p>
+      {% if evidence_form.errors %}<p role="alert">{% tr "Check your evidence before resubmitting." "Vérifiez votre justificatif avant de le renvoyer." %}</p>{% endif %}
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="version" value="{{ version }}">
+        {{ evidence_form.as_div }}
+        <button name="action" value="submit">{% tr "Send for review" "Envoyer pour examen" %}</button>
+      </form>
+    </section>
+  {% elif profile.status == "verified" %}
+    <details>
+      <summary>{% tr "Update verified profile" "Actualiser le profil vérifié" %}</summary>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="version" value="{{ version }}">
+        <label><input name="confirm" type="checkbox" required> {% tr "I understand that editing removes my verified status and blocks new offers until a new review." "Je comprends que toute modification retire le statut vérifié et bloque les nouvelles offres jusqu’à un nouvel examen." %}</label>
+        <button name="action" value="revise">{% tr "Start a revision" "Commencer une révision" %}</button>
+      </form>
+    </details>
+  {% else %}
+    <p role="status">{% tr "Awaiting the review outcome. Check your notifications for changes." "En attente du résultat de l’examen. Consultez vos notifications pour suivre les changements." %}</p>
+  {% endif %}
+{% endif %}
+{% if profile %}{% include "suppliers/history.html" %}{% endif %}
+{% endblock %}

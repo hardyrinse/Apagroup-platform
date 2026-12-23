@@ -1,0 +1,17 @@
+{% load apa %}
+<section>
+  <h2>{% tr "Registered details" "Informations enregistrées" %}</h2>
+  <dl>
+    <dt>Contact</dt><dd>{{ profile.contact }} · {{ profile.email }} {% if profile.phone %}· {{ profile.phone }}{% endif %}</dd>
+    <dt>{% tr "Country of registration" "Pays d’immatriculation" %}</dt><dd>{{ profile.registration_country }}</dd>
+    {% if profile.registration_number %}<dt>{% tr "Registration number" "Numéro d’immatriculation" %}</dt><dd>{{ profile.registration_number }}</dd>{% endif %}
+    {% if profile.registered_address %}<dt>{% tr "Registered address" "Adresse du siège" %}</dt><dd>{{ profile.registered_address|linebreaksbr }}</dd>{% endif %}
+    <dt>{% tr "Operating countries" "Pays d’activité" %}</dt><dd>{{ profile.countries.all|join:", " }}</dd>
+    <dt>{% tr "Capabilities" "Domaines de compétence" %}</dt><dd>{{ profile.capabilities.all|join:", " }}</dd>
+    <dt>{% tr "Products, services and delivery areas" "Produits, services et zones de livraison" %}</dt><dd>{{ profile.scope|linebreaksbr }}</dd>
+    {% if profile.manufacturing %}<dt>{% tr "Manufacturing capacity" "Capacité de production" %}</dt><dd>{{ profile.manufacturing|linebreaksbr }}</dd>{% endif %}
+    {% if profile.manufacturing_countries.all %}<dt>{% tr "Countries of manufacture" "Pays de fabrication" %}</dt><dd>{{ profile.manufacturing_countries.all|join:", " }}</dd>{% endif %}
+    {% if profile.distribution %}<dt>{% tr "Distribution capacity" "Capacité de distribution" %}</dt><dd>{{ profile.distribution|linebreaksbr }}</dd>{% endif %}
+    {% if profile.experience %}<dt>{% tr "Prior experience" "Expérience antérieure" %}</dt><dd>{{ profile.experience|linebreaksbr }}</dd>{% endif %}
+  </dl>
+</section>

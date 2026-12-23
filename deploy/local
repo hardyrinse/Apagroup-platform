@@ -1,0 +1,19 @@
+#!/bin/sh
+# Start a private rehearsal with persistent, randomly generated local secrets.
+set -eu
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p .local
+if [ ! -e .local/compose.env ]; then
+  python3 - <<'PY'
+from secrets import token_hex
+with open(".local/compose.env", "x") as output:
+    for key in ["APA_DB_PASSWORD", "APA_LOCAL_KEY"]:
+        output.write(f"{key}={token_hex(48)}\n")
+PY
+fi
+if [ "$#" -eq 0 ]; then
+    docker compose --env-file .local/compose.env build web
+    set -- up -d --no-build --wait
+fi
+exec docker compose --env-file .local/compose.env "$@"

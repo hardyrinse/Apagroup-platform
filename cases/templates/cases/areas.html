@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load apa %}
+{% block title %}{% tr "Delivery areas" "Zones de livraison" %}{% endblock %}
+{% block content %}
+<a href="/{{ lang }}/cases/workflows/">{% tr "Case workflows" "Circuits de traitement" %}</a>
+<h1>{% tr "Delivery areas" "Zones de livraison" %}</h1>
+<p>{% tr "Add a region, district or city. You can nest areas within the same country. These shared labels are available to clients when preparing requests." "Ajoutez une région, un district ou une ville. Vous pouvez imbriquer des zones dans le même pays. Ces libellés partagés sont proposés aux clients lors de la préparation des demandes." %}</p>
+<section class="card">
+  <h2>{% tr "Add an area" "Ajouter une zone" %}</h2>
+  <form method="post">{% csrf_token %}
+    {% if form.errors %}<p role="alert">{% tr "Check the fields below." "Vérifiez les champs ci-dessous." %}</p>{% endif %}
+    {{ form.as_div }}
+    <button>{% tr "Add area" "Ajouter la zone" %}</button>
+  </form>
+</section>
+<h2>{% tr "Available areas" "Zones disponibles" %}</h2>
+<form method="get">
+  <label>{% tr "Country" "Pays" %}
+    <select name="country">
+      <option value="">{% tr "All" "Tous" %}</option>
+      {% for country in countries %}<option value="{{ country.code }}"{% if country.code == request.GET.country %} selected{% endif %}>{{ country }}</option>{% endfor %}
+    </select>
+  </label>
+  <button>{% tr "Filter" "Filtrer" %}</button>
+</form>
+<ul>
+{% for area in page %}
+  <li>{{ area.country_id }} · {% if area.parent_id %}{{ area.parent }} / {% endif %}{{ area }} ({{ area.kind }})</li>
+{% empty %}
+  <li>{% tr "No areas yet." "Aucune zone pour le moment." %}</li>
+{% endfor %}
+</ul>
+{% include 'cases/pages.html' %}
+{% endblock %}

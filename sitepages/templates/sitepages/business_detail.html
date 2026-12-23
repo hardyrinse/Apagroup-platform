@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load apa %}
+{% block title %}{% tr "Business development" "Développement commercial" %}{% endblock %}
+{% block content %}
+<p><a href="{% url 'business' lang %}">{% tr "My inquiries" "Mes demandes" %}</a></p>
+{% if item %}
+<h1>{{ item.organization }} · #{{ item.pk }}</h1>
+<article class="card">
+  <h2>{{ source }} · {{ stage }}</h2>
+  <p>{{ item.created_at }} UTC · {{ item.lang|upper }} {% if item.email %}· {{ item.email }}{% endif %}</p>
+  <p lang="{{ item.lang }}">{{ item.message|linebreaksbr }}</p>
+  {% if item.interest_id %}<p>{% tr "Opportunity reference" "Référence de l’opportunité" %} · {{ item.interest.page_id }}</p>{% endif %}
+</article>
+{% else %}
+<h1>{% tr "New commercial opportunity" "Nouvelle opportunité commerciale" %}</h1>
+{% endif %}
+{% if item.status != 'closed' %}
+  {% if item %}
+    <h2>{% tr "Record a follow-up" "Enregistrer un suivi" %}</h2>
+    <p>{% tr "Set a next action and a due date. To close the inquiry, record a final outcome. Closed inquiries cannot be edited." "Indiquez la prochaine action et son échéance. Pour clôturer la demande, précisez le résultat final. Une demande clôturée ne peut plus être modifiée." %}</p>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {% if form.errors %}<p role="alert">{% tr "Review the errors below." "Vérifiez les erreurs ci-dessous." %}</p>{% endif %}
+    {{ form.as_div }}
+    <button>{% tr "Save" "Enregistrer" %}</button>
+  </form>
+{% endif %}
+{% if history %}
+<h2>{% tr "Follow-up history" "Historique du suivi" %}</h2>
+{% for row in history %}
+  <section class="card">
+    <h3>{{ row.stage }} · {{ row.at }}</h3>
+    <p>{% tr "Recorded by" "Enregistré par" %} #{{ row.actor }} · {% tr "Owner" "Responsable" %} #{{ row.owner }}</p>
+    {% if row.next_action %}<p>{{ row.due }} · {{ row.next_action }}</p>{% endif %}
+    {% if row.outcome %}<p>{{ row.outcome|linebreaksbr }}</p>{% endif %}
+  </section>
+{% endfor %}
+{% endif %}
+{% endblock %}

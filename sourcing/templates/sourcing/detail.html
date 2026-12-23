@@ -1,0 +1,81 @@
+{% extends 'sourcing/layout.html' %}
+{% load apa %}
+{% block body %}
+<h1>{% tr 'Consultation' 'Consultation' %} #{{ rfq.pk }}</h1>
+<p><a href="{% url 'sourcing:case' lang rfq.case_id %}">{{ rfq.case.reference }}</a>
+  {% if rfq.previous_id %} · <a href="{% url 'sourcing:detail' lang rfq.previous_id %}">{% tr 'Previous terms' 'Version précédente' %}</a>{% endif %}
+  {% if rfq.replacement %} · <a href="{% url 'sourcing:detail' lang rfq.replacement.pk %}">{% tr 'Next version' 'Version suivante' %}</a>{% endif %}
+</p>
+{% include 'sourcing/terms.html' %}
+<h2>{% tr 'Shortlist and receipts' 'Présélection et dépôts' %}</h2>
+{% if rfq.issued %}<p>{% tr 'Issued' 'Diffusée' %} · {{ rfq.issued|date:"DATETIME_FORMAT" }} UTC</p>{% endif %}
+<ul>{% for invite in invitees %}
+  <li>{{ invite.supplier.name }}{% if invite.received %} · {% tr 'Received' 'Reçue' %}{% endif %}</li>
+{% endfor %}</ul>
+{% if not rfq.opened %}
+  <p>{% tr 'Offer contents are sealed.' 'Le contenu des offres reste scellé.' %}</p>
+{% else %}
+  <p>{% tr 'Opened by' 'Ouverture par' %} {{ rfq.opener }} · {{ rfq.opened|date:"DATETIME_FORMAT" }} UTC</p>
+{% endif %}
+{% if compare %}
+  <h2>{% tr 'Compare original offers' 'Comparer les offres originales' %}</h2>
+  <p>{% tr 'Amounts in their original currencies. No conversion applied.' 'Montants dans leur devise d’origine. Aucune conversion.' %}</p>
+  <div class="grid">
+  {% for quote in quotes %}
+    <article class="card">
+      <h3>{{ quote.invitation.supplier.name }}</h3>
+      <p>{{ quote.receipt }} · {{ quote.submitted|date:"DATETIME_FORMAT" }} UTC</p>
+      {% include 'sourcing/price.html' with prices=quote.lines.all total=quote.total offer=quote attachment=quote.attachment %}
+    </article>
+  {% empty %}<p>{% tr 'No offers received.' 'Aucune offre reçue.' %}</p>{% endfor %}
+  </div>
+  <h2>{% tr 'Evaluation history' 'Historique des évaluations' %}</h2>
+  {% for review in reviews %}
+    <article class="card">
+      <h3>{{ review.evaluator }} · {{ review.evaluated|date:"DATETIME_FORMAT" }} UTC</h3>
+      {% if review.proposal %}{{ review.proposal.receipt }}{% else %}{% tr 'No selection' 'Aucune sélection' %}{% endif %}
+      {{ review.rationale|linebreaks }}
+      {% if review.attachment %}{% document_link review.attachment %}{% endif %}
+      {% if review.decision %}
+        <b>{% if review.decision == 'accept' %}{% tr 'Approved internally' 'Validée en interne' %}{% else %}{% tr 'Returned for revision' 'Renvoyée pour révision' %}{% endif %}</b> · {{ review.approver }} · {{ review.decided|date:"DATETIME_FORMAT" }} UTC
+        {{ review.reason|linebreaks }}
+      {% endif %}
+    </article>
+  {% empty %}<p>{% tr 'Not yet evaluated.' 'Évaluation en attente.' %}</p>{% endfor %}
+{% endif %}
+{% if rfq.case.status == 'active' %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <input type="hidden" name="version" value="{{ rfq.version }}">
+  {% if membership.role == 'officer' %}
+    {% if can_revise %}<a class="button secondary" href="{% url 'sourcing:revise' lang rfq.pk %}">{% tr 'Prepare revision' 'Préparer une révision' %}</a>{% endif %}
+    {% if rfq.status == 'approved' %}<button name="action" value="issue">{% tr 'Issue invitations' 'Envoyer les invitations' %}</button>{% endif %}
+    {% if rfq.status == 'decided' %}<button name="action" value="archive">{% tr 'Archive' 'Archiver' %}</button>{% endif %}
+  {% elif membership.role == 'approver' and rfq.status == 'draft' %}
+    <button name="action" value="approve">{% tr 'Approve for issue' 'Autoriser la diffusion' %}</button>
+  {% elif membership.role == 'evaluator' and rfq.status == 'open' %}
+    <button name="action" value="open" {% if rfq.opens > rfq.now %}disabled{% endif %}>{% tr 'Record opening and inspect offers' 'Enregistrer l’ouverture et consulter les offres' %}</button>
+  {% elif membership.role == 'evaluator' and rfq.status == 'opened' or membership.role == 'approver' and rfq.status == 'review' %}
+    <p>{% tr 'Internal recommendation. This does not constitute a contract award.' 'Recommandation interne. Elle ne vaut pas attribution de marché.' %}</p>
+    {% if membership.role == 'evaluator' %}
+    <label>{% tr "Evaluation evidence (.txt)" "Justificatif d’évaluation (.txt)" %}<input type="file" name="attachment"></label>
+    <label>{% tr 'Proposed offer' 'Offre proposée' %}
+      <select name="proposal">
+        <option value="">{% tr 'No selection' 'Aucune sélection' %}</option>
+        {% for quote in quotes %}<option value="{{ quote.receipt }}">{{ quote.invitation.supplier.name }} · {{ quote.currency }}</option>{% endfor %}
+      </select>
+    </label>
+    {% endif %}
+    <label>{% tr 'Rationale against the criteria and evidence' 'Justification selon les critères et les pièces' %}
+      <textarea required name="reason" maxlength="5000">{{ request.POST.reason }}</textarea>
+    </label>
+    {% if membership.role == 'evaluator' %}
+      <button name="action" value="evaluate">{% tr 'Recommend for internal review' 'Soumettre pour examen interne' %}</button>
+    {% else %}
+      <button class="secondary" name="action" value="return">{% tr 'Return for revision' 'Demander une révision' %}</button>
+      <button name="action" value="accept">{% tr 'Approve internally' 'Valider en interne' %}</button>
+    {% endif %}
+  {% endif %}
+</form>
+{% endif %}
+{% endblock %}

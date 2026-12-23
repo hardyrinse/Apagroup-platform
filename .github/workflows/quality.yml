@@ -1,0 +1,84 @@
+name: Platform quality
+on:
+  push:
+    branches: [develop, main, 'codex/**']
+  pull_request:
+    branches: [develop, main]
+permissions:
+  contents: read
+
+jobs:
+  platform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: apa_ci
+        ports:
+          - 127.0.0.1:5432:5432
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt && python -m pip check
+      - run: ruff check . && ruff format --check .
+      - run: mypy accounts cases config core operations qa sitepages sourcing suppliers
+      - run: python manage.py makemigrations --check --dry-run
+      - name: SQLite migrations, unit and integration tests
+        run: |
+          python manage.py migrate --noinput
+          python manage.py seed_public
+          python manage.py test
+      - name: PostgreSQL migrations and integration tests
+        env:
+          PGHOST: 127.0.0.1
+          PGUSER: postgres
+          PGDATABASE: apa_ci
+        run: |
+          python manage.py migrate --noinput
+          python manage.py test
+      - name: Restore and rerun procurement
+        run: python -m qa.recovery
+      - name: Isolated SMTP and offline ClamAV integration
+        run: |
+          python -m qa.smtp
+          python -m qa.clamav
+      - name: Browser end-to-end
+        run: |
+          python -m playwright install --with-deps chromium
+          npm ci --prefix qa/a11y --ignore-scripts
+          python -m qa.browser --a11y
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chromium-public-screens
+          path: test-results/*.png
+      - name: Production security checks and static build
+        run: python -m qa.release
+      - name: Build runtime image and verify production routes against PostgreSQL
+        env:
+          PGHOST: 127.0.0.1
+          PGUSER: postgres
+          PGDATABASE: apa_ci
+        run: |
+          python -m pip wheel --no-deps -r requirements.txt -w deploy/wheels
+          docker build -t apa-platform:ci .
+          docker run --rm --network host -e PGHOST -e PGUSER -e PGDATABASE apa-platform:ci python -m qa.production_smoke
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-dev.txt
+      - run: npm audit --prefix qa/a11y
+      - run: pip-audit -r requirements-dev.txt --no-deps --disable-pip

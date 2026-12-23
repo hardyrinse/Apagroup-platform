@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% load apa %}
+{% block title %}{% tr "Newer changes" "Modifications récentes" %}{% endblock %}
+{% block content %}<section><h1 role="alert">{% tr "This request has changed. Your changes were not saved." "Cette demande a changé. Vos modifications ne sont pas enregistrées." %}</h1>
+<p>{% tr "Use Back to copy your entries or open the latest version below." "Revenez en arrière pour copier vos saisies ou ouvrez la dernière version." %}</p>
+<a href="{{ case.get_absolute_url }}">{% tr "Open latest version" "Ouvrir la dernière version" %}</a></section>{% endblock %}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <g id="A"><path d="M13 7H7v30h26V7h-6M13 4h14v6H13zM12 17l2 2 4-5m4 3h6M12 24l2 2 4-5m4 3h6M12 31h16"/></g>
+  <g id="B"><circle cx="17" cy="17" r="14"/><path d="M3 17h28M17 3c-9 8-9 21 0 28M17 3c9 8 9 21 0 28m10-4 11 11M5 10h24M5 24h24"/></g>
+  <g id="C"><path d="M2 37h36M7 37V13h18v24m-10 0V3h15v15m-5 3h10v16M12 18h2m4 0h2m-8 6h2m4 0h2m-8 6h2m4 0h2m8-3h3m-3 5h3"/></g>
+  <g id="D"><path d="M23 2 7 23h11l-2 15 17-22H21z"/></g>
+  <g id="E"><rect x="3" y="10" width="34" height="25" rx="4"/><path d="M13 10V4h14v6M17 15h6v5h5v6h-5v5h-6v-5h-5v-6h5z"/></g>
+  <g id="F"><rect x="12" y="3" width="16" height="11" rx="2"/><path d="M20 14v7M9 26v-5h22v5M3 26h12v10H3zM25 26h12v10H25z"/></g>
+  <g id="G"><path d="M5 37 29 13M11 31Q-6 6 36 4Q36 45 11 31zm8-8v-9m3 6h8"/></g>
+  <g id="H"><path d="M6 30H3V8h22v22H14m11-16h7l6 10v6h-3M25 30h2M3 24h35"/><circle cx="10" cy="30" r="4"/><circle cx="31" cy="30" r="4"/></g>
+  <g id="I"><path d="M4 11 20 3l16 8v18L20 37 4 29zM4 11l16 8 16-8M20 19v18M12 7l16 8v9"/></g>
+  <g id="J"><circle cx="14" cy="12" r="7"/><path d="M2 35v-5a12 12 0 0 1 24 0v5zM25 6a7 7 0 0 1 0 13m1 3q12 0 12 13h-7"/></g>
+  <g id="K"><path d="M20 22C-3 9 15-2 20 7c5-9 23 2 0 15zM3 21v8l9 8h9l16-12q-1-6-8-1l-8 5h-7m6 0q5-6-2-6h-5L3 18z"/></g>
+  <g id="L"><path d="M1 34 16 6l10 17 5-8 8 19zM10 17l5 2 3-4 5 3M26 23l-5 11"/></g>
+</svg>

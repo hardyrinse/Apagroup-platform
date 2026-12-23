@@ -1,0 +1,23 @@
+{% extends 'sourcing/layout.html' %}
+{% load apa static %}
+{% block body %}
+<h1>{% tr 'Prepare a request for quotation' 'Préparer une consultation' %}</h1>
+{% if previous %}
+<p role="alert">{% tr 'Saving withdraws revision' 'L’enregistrement retire la version' %} {{ previous.revision }}.
+{% tr 'Existing submissions stay sealed. Issuing again requires approval, new invitations and new quotations. Reattach any relevant documents.' 'Les offres reçues restent scellées. Une nouvelle approbation, des invitations et des offres sont requises. Joignez à nouveau les documents utiles.' %}</p>
+{% endif %}
+<p>{% tr 'Exclude confidential client information. All invitees see the same specifications, criteria and deadline.' 'Excluez les informations confidentielles du client. Tous les invités voient les mêmes spécifications, critères et échéance.' %}</p>
+<form method="post" enctype="multipart/form-data" class="card">
+  {% csrf_token %}
+  {% if lots.errors or form.errors %}{% if not form.is_valid or not lots.is_valid %}<p role="alert">{% tr 'Please review the fields below.' 'Vérifiez les champs ci-dessous.' %}</p>{% endif %}{% endif %}
+  {{ form.as_p }}
+  <h2>{% tr 'Lots to be priced' 'Lots à chiffrer' %}</h2>
+  {{ lots.management_form }}
+  {{ lots.non_form_errors }}
+  {% for lot in lots %}<fieldset><legend>Lot {{ forloop.counter }}</legend>{{ lot.as_p }}</fieldset>{% endfor %}
+  <template id="empty-lot"><fieldset><legend>Lot</legend>{{ lots.empty_form.as_p }}</fieldset></template>
+  <button type="button" class="secondary" hidden data-add-lot>{% tr 'Add a lot' 'Ajouter un lot' %}</button>
+  <button>{% tr 'Save for internal approval' 'Enregistrer pour validation interne' %}</button>
+</form>
+<script src="{% static 'sourcing/lots.js' %}" defer></script>
+{% endblock %}

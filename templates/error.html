@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% load apa %}
+{% block title %}{{ status }}{% endblock %}
+{% block content %}
+<h1>{{ status }} · {% tr "Unable to complete this request" "Impossible de traiter cette demande" %}</h1>
+<p role="alert">{% if status == 403 %}{% tr "Check your access or reload the page to renew your session." "Vérifiez vos droits ou rechargez la page pour renouveler la session." %}{% elif status == 404 %}{% tr "This page is unavailable." "Cette page est indisponible." %}{% else %}{% tr "Please try again later." "Veuillez réessayer plus tard." %}{% endif %}</p>
+<p>{% tr "Reference" "Référence" %} · {{ request.trace }}</p>
+<a href="/{{ lang }}/">{% tr "Home" "Accueil" %}</a>
+{% endblock %}

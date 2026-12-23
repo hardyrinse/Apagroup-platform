@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load apa %}
+{% block title %}{% tr "Draft request" "Brouillon de demande" %}{% endblock %}
+{% block content %}<section><a href="/{{ lang }}/cases/">{% tr "Requests" "Demandes" %}</a>
+<h1>{% tr "Draft request" "Brouillon de demande" %}</h1>
+<p>{{ membership.organization.name }} · {% tr "Save at any point. Review the saved details before submitting." "Enregistrez à tout moment. Vérifiez les données enregistrées avant l’envoi." %}</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<input type="hidden" name="version" value="{{ version }}">
+{% if draft.errors %}<div role="alert">{% for field in draft %}{% if field.errors %}<a href="#{{ field.id_for_label }}">{{ field.label }} · {{ field.errors|join:", " }}</a>{% endif %}{% endfor %}</div>{% endif %}
+<div class="grid">
+<section class="card"><h2>1 · {% tr "Need" "Besoin" %}</h2>{{ draft.category.as_field_group }}{{ draft.description.as_field_group }}
+{{ draft.quantity.as_field_group }}{{ draft.unit.as_field_group }}</section>
+<section class="card"><h2>2 · {% tr "Delivery" "Livraison" %}</h2>
+{{ draft.country.as_field_group }}{% if draft.place.field.queryset.exists %}{{ draft.place.as_field_group }}{% endif %}{{ draft.destination.as_field_group }}{{ draft.due_date.as_field_group }}</section>
+<section class="card"><h2>3 · {% tr "Budget and files" "Budget et fichiers" %}</h2>
+{{ draft.budget.as_field_group }}{{ draft.currency.as_field_group }}
+{{ draft.upload.as_field_group }}
+<p>{% tr "5 MB maximum. Use plain UTF-8 text (.txt). Uploading again replaces the current specification. Other formats require scanning." "5 Mo maximum. Privilégiez le texte UTF-8 (.txt). Tout nouvel envoi remplace le cahier des charges. Les autres formats nécessitent une analyse." %}</p></section>
+</div><button name="action" value="save">{% tr "Save and review" "Enregistrer et vérifier" %}</button></form></section>{% endblock %}

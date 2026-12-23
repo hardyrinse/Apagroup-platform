@@ -1,0 +1,15 @@
+{% load apa %}
+<dl>
+  {% for item in prices %}
+    <dt><b>{{ item.lot.description }}</b></dt>
+    <dd>{{ item.lot.quantity }} {{ item.lot.unit }} × {{ item.unit_price }} {{ offer.currency }} = {{ item.subtotal }} {{ offer.currency }}</dd>
+    {% if item.origin_id %}<dd>{% tr "Origin" "Origine" %} · {{ item.origin_id }}</dd>{% endif %}
+    {% if item.manufacture_id %}<dd>{% tr "Manufacture" "Fabrication" %} · {{ item.manufacture_id }}</dd>{% endif %}
+  {% endfor %}
+  <dt>{% tr 'Total for all lines' 'Total des lignes' %}</dt><dd><strong>{{ total }} {{ offer.currency }}</strong></dd>
+  <dt>{% tr 'Tax basis' 'Assiette fiscale' %}</dt><dd>{{ offer.tax }}</dd>
+  <dt>{% tr 'Freight' 'Transport' %}</dt><dd>{{ offer.freight }}</dd>
+  <dt>{% tr 'Lead time in days' 'Délai en jours' %}</dt><dd>{{ offer.lead_days }}</dd>
+</dl>
+{{ offer.notes|linebreaks }}
+{% document_link attachment %}

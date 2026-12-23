@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load apa %}
+{% block title %}{% tr "Access" "Accès" %}{% endblock %}
+{% block content %}
+<h1>{% tr "Accounts and permissions" "Comptes et autorisations" %}</h1>
+<a class="button" href="/{{ lang }}/accounts/access/invite/">{% tr "Invite a member" "Inviter un membre" %}</a>
+<form method="get">
+  <label>{% tr "Email or organization" "Courriel ou organisation" %}<input type="search" name="q" value="{{ q }}"></label>
+  <label>{% tr "Role" "Rôle" %}<select name="role">
+    <option value="">{% tr "All roles" "Tous les rôles" %}</option>
+    {% for key,label in filters %}<option value="{{ key }}" {% if role == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select></label>
+  <label>{% tr "Status" "Statut" %}<select name="state">
+    <option value="">{% tr "All accounts" "Tous les comptes" %}</option>
+    <option value="active" {% if state == 'active' %}selected{% endif %}>{% tr "Active" "Actif" %}</option>
+    <option value="inactive" {% if state == 'inactive' %}selected{% endif %}>{% tr "Inactive" "Inactif" %}</option>
+  </select></label>
+  <button>{% tr "Filter" "Filtrer" %}</button>
+</form>
+<p>{{ results.paginator.count }} {% tr "accounts" "comptes" %}</p>
+{% for account in results %}
+<section class="card">
+  <h2>{{ account.email }}</h2>
+  {% if account.is_active %}{% tr "Active" "Actif" %}{% elif account.has_usable_password %}{% tr "Suspended" "Suspendu" %}{% else %}{% tr "Verification pending" "Vérification en attente" %}{% endif %}
+  {% for item,label in account.scopes %}
+    <p>{{ item.organization.name }} · #{{ item.organization_id }} · {{ label }} · {% if item.active %}{% tr "Granted" "Accordé" %}{% else %}{% tr "Revoked" "Révoqué" %}{% endif %}</p>
+    {% if account.manageable %}
+    <details>
+      <summary>{% tr "Manage membership" "Gérer l’adhésion" %} · {{ item.organization.name }}</summary>
+      <form method="post" action="/{{ lang }}/accounts/access/{{ account.pk }}/">
+        {% csrf_token %}
+        <input type="hidden" name="membership" value="{{ item.pk }}">
+        <label>{% tr "Reason" "Motif" %}<input name="reason" maxlength="250" required></label>
+        {% if item.active %}<button name="action" value="revoke">{% tr "Revoke membership" "Révoquer l’adhésion" %}</button>
+        {% else %}<button name="action" value="restore">{% tr "Restore membership" "Rétablir l’adhésion" %}</button>{% endif %}
+        {% if item.organization.kind == "staff" %}
+        <label>{% tr "Role" "Rôle" %}
+          <select name="role">
+            {% for key,name in roles %}<option value="{{ key }}" {% if key == item.role %}selected{% endif %}>{{ name }}</option>{% endfor %}
+          </select>
+        </label>
+        <button name="action" value="role">{% tr "Change role" "Changer de rôle" %}</button>
+        {% endif %}
+      </form>
+    </details>
+    {% endif %}
+  {% endfor %}
+  {% if account.manageable %}
+  <details>
+    <summary>{% tr "Manage account" "Gérer le compte" %}</summary>
+    <form method="post" action="/{{ lang }}/accounts/access/{{ account.pk }}/">
+      {% csrf_token %}
+      <label>{% tr "Reason" "Motif" %}<input name="reason" maxlength="250" required></label>
+      {% if account.is_active %}<button name="action" value="suspend">{% tr "Suspend" "Suspendre" %}</button>
+      {% elif account.has_usable_password %}<button name="action" value="activate">{% tr "Reactivate" "Réactiver" %}</button>{% endif %}
+      {% if account.is_active or not account.has_usable_password %}
+      <button name="action" value="recover">{% tr "Send account recovery email" "Envoyer le courriel de récupération" %}</button>
+      {% endif %}
+    </form>
+    {% if account.external_kind %}
+    <form method="post" action="/{{ lang }}/accounts/access/{{ account.pk }}/">
+      {% csrf_token %}
+      <label>{% tr "Additional organization ID" "Identifiant de l’organisation supplémentaire" %}<input name="organization" type="number" min="1" required></label>
+      <label>{% tr "Reason" "Motif" %}<input name="reason" maxlength="250" required></label>
+      <button name="action" value="grant">{% tr "Grant membership" "Ajouter une adhésion" %}</button>
+    </form>
+    {% endif %}
+  </details>
+  {% endif %}
+</section>
+{% endfor %}
+{% if results.has_previous %}<a href="?q={{ q|urlencode }}&amp;state={{ state|urlencode }}&amp;role={{ role|urlencode }}&amp;page={{ results.previous_page_number }}">{% tr "Previous" "Précédent" %}</a>{% endif %}
+{% if results.has_next %}<a href="?q={{ q|urlencode }}&amp;state={{ state|urlencode }}&amp;role={{ role|urlencode }}&amp;page={{ results.next_page_number }}">{% tr "Next" "Suivant" %}</a>{% endif %}
+{% endblock %}

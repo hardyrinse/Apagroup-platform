@@ -24,3 +24,23 @@ Initial handover · 14 December 2026. “Required” records the owner’s brief
 ## Maintaining the record
 
 Append dated decisions with ID, status, owner or source, reason, affected modules, alternatives considered and verification. Link superseded entries rather than erasing them. Update the affected specification, code, tests and progress together. Record actual authorization separately from a proposed setting.
+
+### 2026-12-19 · D17 · Implementation choice (engineering)
+
+After inspecting the documentation-only checkout, use Django 5.2 LTS on Python 3.12 with server-rendered templates, relational migrations, Django identity and a separate management-command worker. This implements D09 without a separate JavaScript framework or client API. PostgreSQL is the deployment target. SQLite IMMEDIATE transactions support a disposable local environment without external services. Store private file versions in the same transactional database for atomic local recovery. Separate public media. Use file mail in development. See [validation](TEST_RESULTS.md) for evidence and gaps.
+
+### 2026-12-23 · D18 · Release engineering
+
+Run the same image as a web server and separate job worker, with an explicit migration job. Keep the default rehearsal private and use PostgreSQL, external SMTP, a private scanner socket and a trusted TLS proxy for the production topology. See [deployment](DEPLOYMENT.md). This avoids duplicating releases for the web and worker processes.
+
+### 2026-12-23 · D19 · Media processing
+
+A fresh dependency check flagged Pillow 13.0.0 with CVE-2026-137940 and listed no fixed release. Replace the dependency with libvips through pyvips. Explicitly decode only JPEG or PNG, bound the pixel count, autorotate and resize, remove metadata and re-encode as WebP. Keep public editorial images separate from private document handling. The publication tests and the updated dependency check passed.
+
+### 2026-12-23 · D20 · Procurement defaults
+
+Use one assigned team per case with multiple RFQs and immutable revisions. Enforce an exclusive closing instant, separate authorized opening and internal approval, no exchange-rate inference and no automatic commercial action. The initial policy opens technical and financial information together. These are development defaults pending D14, tested in the [acceptance report](TEST_RESULTS.md).
+
+### 2026-12-23 · D21 · Rate limits and release verification
+
+Use the network peer for rate limits by default. Production may select one known proxy that replaces X-Real-IP. This prevents all visitors sharing an address bucket behind a trusted edge without allowing arbitrary forwarding chains. Account limits remain independent of the network. Exercise the optional configuration and the default with [identity tests](../accounts/tests.py). Keep the scanner, mail and accessibility test tools separate from runtime dependencies. Use a non-delivering TLS sink and network-isolated scanner to test protocols without involving participants.

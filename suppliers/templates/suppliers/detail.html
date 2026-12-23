@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load apa %}
+{% block title %}{{ profile.organization.name }}{% endblock %}
+{% block content %}
+<h1>{{ profile.organization.name }}</h1>
+<a href="{% url 'supplier_index' lang %}">{% tr "Back to records" "Retour aux dossiers" %}</a>
+<p><strong>{{ profile.status_label }}</strong> · {{ profile.updated_at|date:"DATETIME_FORMAT" }} UTC</p>
+{% include "suppliers/summary.html" %}
+{% include "suppliers/history.html" %}
+{% if decision %}
+<section>
+  <h2>{% if profile.status == "verified" %}{% tr "Suspend verification" "Suspendre la vérification" %}{% else %}{% tr "Review decision" "Décision de vérification" %}{% endif %}</h2>
+  {% if decision.errors %}<p role="alert">{% tr "Review your decision and reason." "Vérifiez la décision et le motif." %}</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="version" value="{{ profile.version }}">
+    {{ decision.as_div }}
+    <button name="action" value="decide">{% tr "Record decision" "Enregistrer la décision" %}</button>
+  </form>
+</section>
+{% endif %}
+<section>
+  <h2>{% tr "Engagements and follow-ups" "Échanges et suivis" %}</h2>
+  <p>{% tr "Internal notes are visible only to assigned verification staff." "Seul le personnel de vérification affecté au dossier peut voir les notes internes." %}</p>
+  {% if followup.errors or outcome.errors %}<p role="alert">{% tr "Check the details below." "Vérifiez les informations ci-dessous." %}</p>{% endif %}
+  {% for item in followups %}
+    <article class="card">
+      <h3>{{ item.due }} · {{ item.owner.username }}</h3>
+      <p>{{ item.action }}</p>
+      {% if item.completed_at %}
+        <p>{% tr "Completed" "Terminé" %} · {{ item.completed_at|date:"DATETIME_FORMAT" }} UTC · {{ item.outcome }}</p>
+      {% elif item.owner_id == user.pk %}
+        {% if item.due < today %}<strong>{% tr "Overdue" "En retard" %}</strong>{% endif %}
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="version" value="{{ profile.version }}">
+          <input type="hidden" name="task" value="{{ item.pk }}">
+          <label>{% tr "Outcome" "Résultat" %}<input name="outcome" maxlength="500" required></label>
+          {% if task.pk == item.pk %}{{ outcome.errors }}{% endif %}
+          <button name="action" value="complete">{% tr "Close follow-up" "Clore le suivi" %}</button>
+        </form>
+      {% endif %}
+    </article>
+  {% endfor %}
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="version" value="{{ profile.version }}">
+    {{ followup.as_div }}
+    <button name="action" value="followup">{% tr "Schedule follow-up" "Planifier le suivi" %}</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% load apa %}
+{% if page.has_other_pages %}
+<nav aria-label="Pagination">
+    {% if page.has_previous %}<a class="button secondary" href="{% querystring page=page.previous_page_number %}">{% tr "Previous" "Précédent" %}</a>{% endif %}
+    {{ page.number }} / {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a class="button secondary" href="{% querystring page=page.next_page_number %}">{% tr "Next" "Suivant" %}</a>{% endif %}
+</nav>
+{% endif %}

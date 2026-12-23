@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load apa %}
+{% block title %}{% tr "Case workflows" "Circuits de traitement" %}{% endblock %}
+{% block content %}<section>
+<h1>{% tr "Case workflows" "Circuits de traitement" %}</h1>
+<p><a href="/{{ lang }}/cases/areas/">{% tr "Manage delivery areas" "Gérer les zones de livraison" %}</a></p>
+<p>{% tr "The latest version applies to new assignments of its type. Sourcing always requires internal review, an independent instruction and actual delivery." "La dernière version s’applique aux nouvelles missions de ce type. Une consultation impose validation interne, instruction indépendante et livraison effective." %}</p>
+<form method="post">{% csrf_token %}{{ form.as_div }}<button>{% tr "Publish a version" "Publier une version" %}</button></form>
+<h2>{% tr "Version history" "Historique des versions" %}</h2>
+{% for rule in history %}<p>#{{ rule.pk }} · {{ rule.kind_label }} · {{ rule.created_at }}
+{% if rule.require_plan %} · {% tr "Plan" "Plan" %}{% endif %}
+{% if rule.require_instruction %} · {% tr "Instruction" "Instruction" %}{% endif %}
+{% if rule.require_feedback %} · {% tr "Feedback" "Avis" %}{% endif %}</p>{% endfor %}
+</section>{% endblock %}

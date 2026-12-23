@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load apa %}
+{% block title %}{% tr "Assign reviewer" "Attribution du dossier" %}{% endblock %}
+{% block content %}
+<h1>{{ profile.organization.name }}</h1>
+<p>{{ profile.status_label }} · {{ profile.updated_at|date:"DATETIME_FORMAT" }} UTC</p>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="version" value="{{ profile.version }}">
+  <button name="action" value="claim">{% tr "Assign to me and open evidence" "Prendre en charge et ouvrir les justificatifs" %}</button>
+</form>
+<a href="{% url 'supplier_index' lang %}">{% tr "Back to records" "Retour aux dossiers" %}</a>
+{% endblock %}
