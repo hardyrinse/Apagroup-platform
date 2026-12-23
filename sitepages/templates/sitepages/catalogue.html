@@ -1,0 +1,43 @@
+{% extends 'base.html' %}{% load apa %}
+{% block title %}{% tr 'Publishing' 'Publication' %}{% endblock %}
+{% block content %}
+<h1>{% tr 'Publishing' 'Publication' %}</h1>
+<nav class="actions">
+  <a href="?section=page">{% tr 'Pages & articles' 'Pages et articles' %}</a>
+  <a href="?section=taxon">{% tr 'Directory' 'Répertoire' %}</a>
+  <a href="?section=revisions">{% tr 'Drafts & revision history' 'Brouillons et historique' %}</a>
+</nav>
+<details>
+  <summary>{% tr "Create a new entry" "Créer une fiche" %}</summary>
+  <div class="actions">{% for key,label in kinds %}<a href="{% url 'edition_new' lang key %}">{{ label }}</a>{% endfor %}</div>
+</details>
+<form role="search">
+  <input type="hidden" name="section" value="{{ section }}">
+  <label for="query">{% tr "Search" "Rechercher" %}</label>
+  <input id="query" type="search" name="q" value="{{ q }}">
+  <button>{% tr 'Filter' 'Filtrer' %}</button>
+</form>
+<div class="grid">
+{% for row in pager %}
+  {% if section == 'revisions' %}
+    <a class="card" href="{% url 'edition' lang row.pk %}">
+      <small>{{ row.created_at }} · {{ row.stage }}</small>
+      <h3>{{ row.payload.name_en }} / {{ row.payload.name_fr }}</h3>
+      {{ row.author }}{% if row.reviewer %} → {{ row.reviewer }}{% endif %}
+    </a>
+  {% else %}
+    <a class="card" href="{% url 'edition_edit' lang section row.pk %}">
+      <small>{{ row.pk }} · v{{ row.version }} · {% if row.active %}{% tr 'Active' 'Actif' %}{% else %}{% tr 'Withdrawn' 'Retiré' %}{% endif %}</small>
+      <h3>{{ row.name_en }} / {{ row.name_fr }}</h3>
+    </a>
+  {% endif %}
+{% empty %}<p>{% tr 'No records' 'Aucun résultat' %}</p>{% endfor %}
+</div>
+{% if pager.has_other_pages %}
+<nav class="pager" aria-label="Pagination">
+  {% if pager.has_previous %}<a href="?section={{ section }}&amp;q={{ q|urlencode }}&amp;page={{ pager.previous_page_number }}">← {% tr 'Previous' 'Précédent' %}</a>{% endif %}
+  <span>{{ pager.number }} / {{ pager.paginator.num_pages }}</span>
+  {% if pager.has_next %}<a href="?section={{ section }}&amp;q={{ q|urlencode }}&amp;page={{ pager.next_page_number }}">{% tr 'Next' 'Suivant' %} →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

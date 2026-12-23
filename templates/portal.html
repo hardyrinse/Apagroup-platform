@@ -1,0 +1,39 @@
+{% extends 'base.html' %}{% load apa %}
+{% block title %}{% tr "Workspace" "Espace de travail" %}{% endblock %}
+{% block content %}
+<header class="profile-head">
+  <div>
+    <p class="eyebrow">{% tr "Workspace" "Espace de travail" %}</p>
+    <h1>{{ membership.organization.name }}</h1>
+    <p>{{ user.email }}</p>
+  </div>
+  <form method="post" action="/{{ lang }}/accounts/logout/">{% csrf_token %}<button class="button secondary">{% tr "Sign out" "Déconnexion" %}</button></form>
+</header>
+{% if metrics %}
+<section aria-label="{% tr 'Overview' 'Vue d’ensemble' %}" class="totals">
+  {% for title,total,path in metrics %}
+  <a href="/{{ lang }}/{{ path }}"><strong>{{ total }}</strong>{{ title }}</a>
+  {% endfor %}
+</section>
+{% endif %}
+<div class="work-area">
+<section>
+  <h2>{% tr "My tools" "Mes outils" %}</h2>
+  <div class="grid">
+    {% for path,label in links %}
+    <a class="card offer" href="/{{ lang }}/{{ path }}/"><span class="north" aria-hidden="true"></span><strong>{{ label }}</strong></a>
+    {% endfor %}
+    <a class="card offer" href="/{{ lang }}/accounts/settings/"><span class="north" aria-hidden="true"></span>{% tr "Profile & preferences" "Profil et préférences" %}</a>
+  </div>
+</section>
+<aside>
+  <h2>{% tr "Recent activity" "Activité récente" %}</h2>
+  {% for event in recent %}
+    <p><small>{{ event.sent_at }} UTC</small><br>{% if lang == "fr" %}{{ event.fr }}{% else %}{{ event.en }}{% endif %}</p>
+  {% empty %}
+    <p>{% tr "No notifications yet." "Aucune notification pour le moment." %}</p>
+  {% endfor %}
+  <a href="/{{ lang }}/operations/">{% tr "All notifications" "Toutes les notifications" %} →</a>
+</aside>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load apa %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+<p>{{ membership.organization }} · <a href="/{{ lang }}/accounts/settings/">{% tr "Email preferences" "Préférences de courriel" %}</a></p>
+{% for job,body,route in entries %}
+  <article class="card">
+    <time datetime="{{ job.sent_at|date:'c' }}">{{ job.sent_at }} UTC</time>
+    {% if not job.read %} · <strong>{% tr "Unread" "Non lu" %}</strong>{% endif %}
+    <p>{{ body }}</p>
+    <a href="/{{ lang }}/{{ route }}/">{% tr "View details" "Consulter les détails" %} →</a>
+    {% if not job.read %}
+      <form method="post">{% csrf_token %}
+        <button class="button secondary" name="read" value="{{ job.pk }}">{% tr "Mark as read" "Marquer comme lu" %}</button>
+      </form>
+    {% endif %}
+  </article>
+{% empty %}<p>{% tr "No current notifications on this page." "Aucune notification en cours sur cette page." %}</p>{% endfor %}
+{% include "operations/pager.html" %}
+{% endblock %}

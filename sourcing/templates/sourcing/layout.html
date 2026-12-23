@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% load apa %}
+{% block title %}{% tr 'Requests for quotation' 'Consultations' %}{% endblock %}
+{% block content %}
+<section class="container" style="padding-block:2rem;overflow-wrap:anywhere">
+  <nav aria-label="{% tr 'Location' 'Position' %}">
+    <a href="/{{ lang }}/portal/">{% tr 'Workspace' 'Espace de travail' %}</a> /
+    <a href="{% url 'sourcing:index' lang %}">{% tr 'Requests for quotation' 'Consultations' %}</a>
+    {% if case %} / <a href="/{{ lang }}/cases/{{ case.pk }}/">{{ case.reference }}</a>{% endif %}
+  </nav>
+  {% block body %}{% endblock %}
+</section>
+{% endblock %}

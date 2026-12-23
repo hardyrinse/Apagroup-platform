@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load apa %}
+{% block title %}{% tr "Business development" "Développement commercial" %}{% endblock %}
+{% block content %}
+<h1>{% tr "Business development" "Développement commercial" %}</h1>
+<div class="actions">
+  <a href="{% url 'business_new' lang %}" class="button">{% tr "New commercial opportunity" "Nouvelle opportunité commerciale" %}</a>
+  {% if backlog %}
+  <form method="post" action="{% url 'business_claim' lang %}">
+    {% csrf_token %}
+    <button class="secondary">{% tr "Claim next inquiry" "Prendre la prochaine demande" %} ({{ backlog }})</button>
+  </form>
+  {% endif %}
+</div>
+<h2>{% tr "My inquiries" "Mes demandes" %} · {{ pages.paginator.count }}</h2>
+<form method="get" class="actions">
+  <div>
+    <label for="stage">{% tr "Stage" "Étape" %}</label>
+    <select name="status" id="stage">
+      <option value="">{% tr "All stages" "Toutes les étapes" %}</option>
+      {% for code,label in filters.items %}
+        <option value="{{ code }}"{% if status == code %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="source">{% tr "Source" "Origine" %}</label>
+    <select name="kind" id="source">
+      <option value="">{% tr "All sources" "Toutes les origines" %}</option>
+      {% for code,label in kinds.items %}
+        <option value="{{ code }}"{% if kind == code %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button>{% tr "Filter" "Filtrer" %}</button>
+</form>
+<div class="grid">
+{% for row in pages %}
+  <a class="card" href="{% url 'business_detail' lang row.pk %}">
+    <small>{{ row.source }} · {{ row.created_at|date:"SHORT_DATE_FORMAT" }}</small>
+    <h3>{{ row.organization }} · #{{ row.pk }}</h3>
+    <strong>{{ row.stage }}</strong>
+    {% if row.due_date %} · {{ row.due_date }}{% endif %}
+    {% if row.overdue %} · <strong>{% tr "Overdue" "En retard" %}</strong>{% endif %}
+    <p>{{ row.next_action|default:row.message|truncatechars:130 }}</p>
+  </a>
+{% empty %}
+  <p role="status">{% tr "No matching inquiries." "Aucune demande correspondante." %}</p>
+{% endfor %}
+</div>
+{% if pages.has_other_pages %}
+<nav class="pager" aria-label="Pagination">
+  {% if pages.has_previous %}<a href="{% querystring page=pages.previous_page_number %}">← {% tr "Previous" "Précédent" %}</a>{% endif %}
+  <span>{{ pages.number }} / {{ pages.paginator.num_pages }}</span>
+  {% if pages.has_next %}<a href="{% querystring page=pages.next_page_number %}">{% tr "Next" "Suivant" %} →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

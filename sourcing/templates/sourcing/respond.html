@@ -1,0 +1,32 @@
+{% extends 'sourcing/layout.html' %}
+{% load apa %}
+{% block body %}
+<h1>Invitation {{ invitation.pk }}</h1>
+{% if receipt %}
+  <p role="status"><b>{% tr 'Quotation received' 'Offre reçue' %} · {{ receipt.receipt }}</b><br>{{ receipt.submitted|date:"DATETIME_FORMAT" }} UTC</p>
+{% endif %}
+{% include 'sourcing/terms.html' %}
+{% if draft %}
+<section class="card">
+  <h2>{% if receipt %}{% tr 'Your offer' 'Votre offre' %}{% else %}{% tr 'Last saved draft' 'Dernier brouillon enregistré' %} · {{ invitation.updated|date:"SHORT_DATETIME_FORMAT" }} UTC{% endif %}</h2>
+  {% include 'sourcing/price.html' with offer=draft %}
+  {% if available and not form.is_bound %}
+    <p>{% tr 'Submit this saved version? It cannot be replaced.' 'Soumettre cette version enregistrée ? Le dépôt est définitif.' %}</p>
+    <form method="post">{% csrf_token %}
+      <input type="hidden" name="version" value="{{ invitation.version }}">
+      <button name="action" value="submit">{% tr 'Confirm and submit saved offer' 'Confirmer le dépôt de l’offre enregistrée' %}</button>
+    </form>
+  {% endif %}
+</section>
+{% endif %}
+{% if available or form.errors %}
+<form method="post" class="card" enctype="multipart/form-data">
+  <h2>{% tr 'Prepare a quotation' 'Préparer une offre' %}</h2>
+  {% csrf_token %}
+  {% if form.errors %}<p role="alert">{% tr 'Please correct your draft.' 'Veuillez corriger votre brouillon.' %}</p>{% endif %}
+  <datalist id="country-codes">{% for country in form.countries %}<option value="{{ country.code }}">{{ country }}</option>{% endfor %}</datalist>
+  {{ form.as_p }}
+  <button name="action" value="save">{% tr 'Save and review' 'Enregistrer et vérifier' %}</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load apa %}
+{% block title %}{% tr "System settings" "Paramètres système" %}{% endblock %}
+{% block content %}
+<h1>{% tr "System settings" "Paramètres système" %}</h1>
+<h2>{% tr "Registered accounts" "Comptes enregistrés" %}</h2>
+<p>{% tr "Includes accounts awaiting activation in your team and external organizations." "Les comptes en attente d’activation de votre équipe et des organisations externes sont inclus." %}</p>
+<div class="grid">
+  <a class="card" href="/{{ lang }}/accounts/access/">{% tr "Users" "Utilisateurs" %} · {{ access.users }}</a>
+  <a class="card" href="/{{ lang }}/accounts/access/?role=client">{% tr "Client organizations" "Organisations clientes" %} · {{ access.clients }}</a>
+  <a class="card" href="/{{ lang }}/accounts/access/?role=supplier">{% tr "Supplier organizations" "Fournisseurs inscrits" %} · {{ access.suppliers }}</a>
+</div>
+<h2>{% tr "Operations" "Exploitation" %}</h2>
+<div class="grid">
+  <div class="card">{% tr "Malware scanner" "Antivirus" %}<br><strong>{% if scanner %}{% tr "Configured" "Configuré" %}{% else %}{% tr "Not configured" "Non configuré" %}{% endif %}</strong></div>
+  <div class="card">{% tr "Last successful delivery" "Dernier envoi réussi" %}<br><strong>{% if latest %}{{ latest }} UTC{% else %}—{% endif %}</strong></div>
+  <div class="card">{% tr "Last local backup" "Dernière sauvegarde locale" %}<br><strong>{% if backup %}{{ backup }} UTC{% else %}{% tr "Unknown" "Inconnue" %}{% endif %}</strong></div>
+  <div class="card">{% tr "Quarantined files" "Fichiers en quarantaine" %}<br><strong>{{ quarantine }}</strong></div>
+  <div class="card">{% tr "Mail adapter" "Service de courriel" %}<br><strong>{{ adapter }}</strong></div>
+</div>
+{% if scanning %}
+  <p role="status">{% tr "Repeat scan queued or running." "Nouvelle analyse en attente ou en cours." %}</p>
+{% elif scanner and quarantine %}
+  <form method="post">
+     {% csrf_token %}
+     <p>{% tr "Only files cleared by the scanner become available to authorized users. Business approvals remain separate." "Seuls les fichiers validés par l’antivirus deviennent accessibles aux personnes autorisées. Les approbations métier restent distinctes." %}</p>
+     <button name="rescan" value="1">{% tr "Rescan quarantined files" "Réanalyser les fichiers en quarantaine" %}</button>
+  </form>
+{% endif %}
+<h2>{% tr "Notification rules" "Règles de notification" %}</h2>
+<p>{% tr "These settings do not affect account security emails. Use approved reminder text only, without links or confidential information." "Ces règles ne concernent pas les courriels de sécurité. Utilisez uniquement des rappels approuvés, sans lien ni information confidentielle." %}</p>
+<form method="post">
+  {% csrf_token %}
+  {% if form.errors %}<p role="alert">{% tr "Review the errors below." "Vérifiez les erreurs ci-dessous." %}</p>{% endif %}
+  {{ form.as_p }}
+  <button>{% tr "Save changes" "Enregistrer les modifications" %}</button>
+</form>
+<h2>{% tr "Delivery queue" "File d’envoi" %}</h2>
+<p>{% tr "Pending" "En attente" %} · {{ pending }} &nbsp; {% tr "Failed" "Échecs" %} · {{ page.paginator.count }}</p>
+{% for job in page %}
+  <form class="card" method="post">
+    {% csrf_token %}
+    <p>#{{ job.pk }} · {{ job.channel }} · {{ job.due }} UTC · {{ job.attempts }} {% tr "attempts" "tentatives" %}</p>
+    <button name="replay" value="{{ job.pk }}">{% tr "Retry" "Réessayer" %} #{{ job.pk }}</button>
+  </form>
+{% endfor %}
+{% include "operations/pager.html" %}
+{% endblock %}

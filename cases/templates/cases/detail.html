@@ -1,0 +1,83 @@
+{% extends "base.html" %}{% load apa %}
+{% block title %}{{ case.reference|default:case.status_label }}{% endblock %}
+{% block content %}
+<a href="/{{ lang }}/cases/">{% tr "Requests" "Demandes" %}</a>
+<header>
+  <h1>{% if case.reference %}{{ case.reference }}{% else %}{% tr "Review draft" "Vérifier le brouillon" %} #{{ case.pk }}{% endif %}</h1>
+  <p>{{ case.organization.name }} · <strong>{{ case.status_label }}</strong>
+  {% if case.status == 'draft' %} · {% tr "Saved" "Enregistré" %} {{ case.updated_at }} UTC
+  {% else %} · {% tr "Received" "Réception" %} {{ case.submitted_at }} UTC{% endif %}
+  {% if membership.role == 'officer' %} · {% tr "Owner" "Responsable" %} {{ case.officer.get_full_name|default:case.officer.email }}{% endif %}</p>
+</header>
+{% if errors %}<div class="notice error" role="alert">{{ errors|join:" · " }}</div>{% endif %}
+<div class="grid">
+  <section class="card">
+    <h2>{{ case.category_label }}</h2>
+    <p>{{ case.description|linebreaksbr }}</p>
+    {% if case.quantity %}<strong>{{ case.quantity }} {{ case.unit }}</strong>{% endif %}
+    {% for item in case.items.all %}
+      <p>{{ item.description }} · {{ item.quantity }} {{ item.unit }}</p>
+      {% if case.status == "draft" %}
+        <form method="post">{% include 'cases/version.html' %}
+          <input type="hidden" name="item" value="{{ item.pk }}">
+          <button name="action" value="remove">{% tr "Remove item" "Retirer l’article" %}</button>
+        </form>
+      {% endif %}
+    {% endfor %}
+    {% if line %}
+      <details {% if line.errors %}open{% endif %}><summary>{% tr "Add an item" "Ajouter un article" %}</summary>
+        <form method="post">{% include 'cases/version.html' %}{{ line.as_div }}
+          <button name="action" value="line">{% tr "Save item" "Enregistrer l’article" %}</button>
+        </form>
+      </details>
+    {% endif %}
+  </section>
+  <section class="card">
+    <h2>{% tr "Delivery" "Livraison" %}</h2>
+    <p>{{ case.country_label }}{% if case.place %} · {{ case.place }}{% endif %} · {{ case.destination }}</p>
+    {% if case.assignment_country %}<p>{% tr "Assignment country" "Pays de la mission" %} · {{ case.assignment_country }}</p>{% endif %}
+    <p>{% tr "Required by" "Date souhaitée" %} · {{ case.due_date|default:"—" }}</p>
+    {% if case.budget != None %}<p>{% tr "Estimated budget" "Budget prévisionnel" %} · {{ case.budget }} {{ case.currency }}</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2>{% tr "Shared documents" "Documents partagés" %}</h2>
+    {% if membership.role == 'client' %}<p>{% tr "Only the latest specification goes to the handling officer. Earlier versions remain in your organization." "Seule la dernière version du cahier des charges est transmise au responsable. Les versions antérieures restent dans votre organisation." %}</p>{% endif %}
+    {% for doc in documents %}<p>{% document_link doc %}</p>{% empty %}<p>{% tr "No documents." "Aucun document." %}</p>{% endfor %}
+    {% if 'file' in actions %}
+      <form method="post" enctype="multipart/form-data">{% include 'cases/version.html' %}
+        <label>{% tr "Shared with the client and handling officer (5 MB)" "Partagé avec le client et le responsable (5 Mo)" %}
+          <input type="file" name="upload" required>
+        </label>
+        <button name="action" value="file">{% tr "Share file" "Partager le fichier" %}</button>
+      </form>
+    {% endif %}
+  </section>
+</div>
+{% if case.status == 'draft' %}
+  <a href="?edit=1" class="button secondary">{% tr "Edit draft" "Modifier le brouillon" %}</a>
+  <form method="post">{% include 'cases/version.html' %}
+    <label><input type="checkbox" name="confirm" required>
+      {% tr "I confirm this request and its specifications are ready for APA review." "Je confirme que cette demande et ses pièces sont prêtes pour examen par APA." %}
+    </label>
+    <button name="action" value="submit">{% tr "Submit request" "Envoyer la demande" %}</button>
+  </form>
+{% else %}
+  {% include "cases/actions.html" %}
+  <h2 id="history">{% tr "Activity" "Historique" %}</h2>
+  <ol>
+  {% for entry in history %}
+    <li>
+      <strong>{{ entry.title }}</strong> · {{ entry.created_at }} UTC
+      {% if membership.role == 'officer' %}
+        · {{ entry.actor.email }}
+        {% if not entry.released %} · <strong>{% tr "Private" "Interne" %}</strong>{% endif %}
+      {% endif %}
+      {% if entry.milestone_date %}<p>{% tr "Milestone date" "Date du jalon" %} · {{ entry.milestone_date }}</p>{% endif %}
+      {% if entry.attachment %}<p>{% document_link entry.attachment %}</p>{% endif %}
+      {% if entry.text %}<p>{{ entry.text|linebreaksbr }}</p>{% endif %}
+    </li>
+  {% endfor %}
+  </ol>
+  {% include "cases/pages.html" with page=history %}
+{% endif %}
+{% endblock %}

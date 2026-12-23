@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% load apa %}
+{% block title %}{% tr 'Revision' 'Révision' %} {{ rev.pk }}{% endblock %}
+{% block content %}
+<a href="{% url 'catalogue' lang %}?section=revisions">{% tr 'Drafts & revision history' 'Brouillons et historique' %}</a>
+<h1>{{ stage }} · #{{ rev.pk }}</h1>
+<p>{{ rev.author }} · {{ rev.created_at }}{% if rev.reviewer %} → {{ rev.reviewer }} · {{ rev.reviewed_at }}{% endif %}</p>
+{% if not obj.active and obj.kind != "section" %}<strong>{% tr "This will withdraw the entry." "Cette action retirera la fiche." %}</strong>{% endif %}
+{% if obj.image_id %}<img src="{% url 'image_preview' lang obj.image.key %}" alt="{% if lang == 'fr' %}{{ obj.alt_fr }}{% else %}{{ obj.alt_en }}{% endif %}" width="420" style="max-width:100%">{% endif %}
+<div class="grid">
+  <article lang="en" class="card"><small>EN · {{ obj.slug_en }}</small><h2>{{ obj.name_en }}</h2><p>{{ obj.body_en|linebreaksbr }}</p><p>{{ obj.intro_en }}</p><p>{{ obj.seo_en }}</p><p>{{ obj.alt_en }}</p></article>
+  <article lang="fr" class="card"><small>FR · {{ obj.slug_fr }}</small><h2>{{ obj.name_fr }}</h2><p>{{ obj.body_fr|linebreaksbr }}</p><p>{{ obj.intro_fr }}</p><p>{{ obj.seo_fr }}</p><p>{{ obj.alt_fr }}</p></article>
+</div>
+{% if obj.date %}<p>{{ obj.date }} · {{ obj.attribution }} · {{ obj.source }}{% if obj.deadline %} · {{ obj.deadline }} UTC{% endif %}</p>{% endif %}
+<p>{% tr "Display order" "Ordre d’affichage" %} · {{ obj.position }}</p>
+<p>{% if obj.parent %}{{ obj.parent }}{% endif %} {% for industry in linked %} · {{ industry }}{% endfor %}</p>
+{% if obj.menu %}<p>{% tr "Featured in resources" "Lien dans les ressources" %}</p>{% endif %}
+{% if obj.footer %}<p>{% tr "Featured in footer" "Lien dans le pied de page" %}</p>{% endif %}
+{% if author %}
+  {% if rev.status == 'draft' or rev.status == 'returned' %}<a class="button secondary" href="{% url 'edition_revise' lang rev.pk %}">{% tr 'Edit' 'Modifier' %}</a>{% endif %}
+  {% if rev.status == 'draft' %}<form method="post">{% csrf_token %}<button name="action" value="submit">{% tr 'Submit for review' 'Soumettre pour relecture' %}</button></form>{% endif %}
+{% elif rev.status == 'submitted' %}
+  <form method="post">{% csrf_token %}
+    <label><input type="checkbox" name="reviewed_en" required>{% tr 'I approve the English version' 'J’approuve la version anglaise' %}</label>
+    <label><input type="checkbox" name="reviewed_fr" required>{% tr 'I approve the French version' 'J’approuve la version française' %}</label>
+    <button name="action" value="release">{% if obj.active or obj.kind == "section" %}{% tr 'Publish' 'Publier' %}{% else %}{% tr 'Withdraw' 'Retirer' %}{% endif %}</button>
+    <button name="action" value="return" formnovalidate>{% tr 'Return for revision' 'Renvoyer pour correction' %}</button>
+  </form>
+{% endif %}
+{% endblock %}

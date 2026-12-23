@@ -1,0 +1,13 @@
+{% load apa %}
+<div class="card">
+  <strong>{{ stage }} · {% tr 'Revision' 'Version' %} {{ rfq.revision }}</strong>
+  <p>{% tr 'Deadline (exclusive)' 'Clôture (heure exclue)' %} · {{ rfq.closes|date:"DATETIME_FORMAT" }} UTC<br>
+    {% tr 'Sealed until explicit opening, no earlier than' 'Sous pli fermé jusqu’à l’ouverture explicite, au plus tôt le' %} {{ rfq.opens|date:"DATETIME_FORMAT" }} UTC</p>
+  {% if rfq.reason %}<p>{% tr 'Revision' 'Révision' %} · {{ rfq.reason }}</p>{% endif %}
+  <h2>{% tr 'Specifications' 'Spécifications' %}</h2>
+  {{ rfq.terms|linebreaks }}
+  {% document_link spec %}
+  <ol>{% for lot in rfq.lots.all %}<li>{{ lot.description }} · {{ lot.quantity }} {{ lot.unit }}</li>{% endfor %}</ol>
+  <h3>{% tr 'Evaluation criteria' 'Critères d’évaluation' %}</h3>
+  {{ rfq.criteria|linebreaks }}
+</div>

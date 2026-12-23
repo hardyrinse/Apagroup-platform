@@ -1,0 +1,103 @@
+{% load static apa publication %}
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}APA Group{% endblock %} · APA Group</title>
+  {% if canonical %}
+    <meta name="description" content="{{ description }}">
+    <link rel="canonical" href="{{ canonical }}">
+    <link rel="alternate" hreflang="en" href="{{ canonical_en }}">
+    <link rel="alternate" hreflang="fr" href="{{ canonical_fr }}">
+  {% else %}<meta name="robots" content="noindex,nofollow">{% endif %}
+  <link rel="stylesheet" href="{% static 'apa.css' %}">
+  <link rel="icon" href="{% static 'mark.svg' %}">
+  <script src="{% static 'apa.js' %}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body data-scope="{{ membership.pk|default:0 }}">
+<a class="skip" href="#main">{% tr "Skip to content" "Aller au contenu" %}</a>
+<header class="mast">
+  <div class="container top-line">
+    <a class="brand" href="/{{ lang }}/"><img src="{% static 'mark.svg' %}" alt="" width="46" height="44">APA <span>Group</span></a>
+    <nav id="primary" aria-label="{% tr 'Main' 'Principal' %}">
+      <a href="/{{ lang }}/services/"{% if section == 'services' %} aria-current="page"{% endif %}>{% tr "Services" "Services" %}</a>
+      <a href="{% tr '/en/industries/' '/fr/secteurs/' %}"{% if section == 'industries' %} aria-current="page"{% endif %}>{% tr "Industries" "Secteurs" %}</a>
+      <a href="/{{ lang }}/solutions/"{% if section == 'solutions' %} aria-current="page"{% endif %}>Solutions</a>
+      <details class="drop">
+        <summary>{% tr "Resources" "Ressources" %}</summary>
+        <div>
+          <a href="{% tr '/en/opportunities/' '/fr/opportunites/' %}">{% tr "Projects & opportunities" "Projets et opportunités" %}</a>
+          <a href="{% tr '/en/insights/' '/fr/analyses/' %}">{% tr "Insights & market intelligence" "Analyses et veille de marché" %}</a>
+          <a href="{% tr '/en/suppliers/' '/fr/fournisseurs/' %}">{% tr "Supplier network" "Réseau de fournisseurs" %}</a>
+          {% published_links "menu" %}
+        </div>
+      </details>
+      <details class="drop">
+        <summary>{% tr "Company" "Groupe" %}</summary>
+        <div>
+          <a href="{% tr '/en/about/' '/fr/a-propos/' %}">{% tr "About APA Group" "À propos d’APA Group" %}</a>
+          <a href="{% tr '/en/partnerships/' '/fr/partenariats/' %}">{% tr "Strategic partnerships" "Partenariats stratégiques" %}</a>
+          <a href="/{{ lang }}/contact/">Contact</a>
+        </div>
+      </details>
+    </nav>
+    <div class="tools">
+      <div class="switch" aria-label="{% tr 'Language' 'Langue' %}">
+        {% if lang == "fr" %}<a lang="en" href="{{ alternate_url }}">EN</a><strong>FR</strong>{% else %}<strong>EN</strong><a lang="fr" href="{{ alternate_url }}">FR</a>{% endif %}
+      </div>
+      <a class="login" href="/{{ lang }}/{% if user.is_authenticated %}portal{% else %}accounts/login{% endif %}/">
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="4"/><path d="M4 22v-3a6 6 0 016-6h4a6 6 0 016 6v3"/></svg>
+        <span>{% if user.is_authenticated %}{% tr "My portal" "Mon espace" %}{% else %}{% tr "Sign in" "Connexion" %}{% endif %}</span>
+      </a>
+      <a class="button top-action" href="{% tr '/en/request/' '/fr/demande/' %}">{% tr "Request support" "Faire une demande" %}</a>
+      <button type="button" class="menu" aria-controls="primary" aria-expanded="false" aria-label="{% tr 'Menu' 'Menu' %}">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M2 5h20M2 12h20M2 19h20"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  {% if messages %}<div class="container" role="status">{% for message in messages %}<p class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+  {% block main %}<div class="container workspace">
+    {% if user.is_authenticated and not canonical %}<a class="back" href="/{{ lang }}/portal/">{% tr "My portal" "Mon espace" %}</a>{% endif %}
+    {% block content %}{% endblock %}
+  </div>{% endblock %}
+</main>
+<footer class="site-foot">
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="/{{ lang }}/"><img src="{% static 'mark.svg' %}" alt="" width="44" height="42">APA <span>Group</span></a>
+        <p>Africa Procurement Advisory Group</p>
+        <a href="{{ alternate_url }}" lang="{{ other_lang }}">{% tr "Français" "English" %}</a>
+      </div>
+      <div><strong>{% tr "Expertise" "Expertise" %}</strong>
+        <a href="/{{ lang }}/services/">{% tr "Our services" "Nos services" %}</a>
+        <a href="{% tr '/en/industries/' '/fr/secteurs/' %}">{% tr "Industries" "Secteurs" %}</a>
+        <a href="/{{ lang }}/solutions/">Solutions</a>
+        <a href="{% tr '/en/request/' '/fr/demande/' %}">{% tr "Request support" "Faire une demande" %}</a>
+      </div>
+      <div><strong>{% tr "Resources" "Ressources" %}</strong>
+        <a href="{% tr '/en/opportunities/' '/fr/opportunites/' %}">{% tr "Projects & opportunities" "Projets et opportunités" %}</a>
+        <a href="{% tr '/en/insights/' '/fr/analyses/' %}">{% tr "Insights" "Analyses" %}</a>
+        <a href="{% tr '/en/suppliers/' '/fr/fournisseurs/' %}">{% tr "Supplier network" "Réseau de fournisseurs" %}</a>
+      </div>
+      <div><strong>{% tr "Company" "Groupe" %}</strong>
+        <a href="{% tr '/en/about/' '/fr/a-propos/' %}">{% tr "About APA Group" "À propos d’APA Group" %}</a>
+        <a href="{% tr '/en/partnerships/' '/fr/partenariats/' %}">{% tr "Partnerships" "Partenariats" %}</a>
+        <a href="/{{ lang }}/contact/">Contact</a>
+      </div>
+    </div>
+    <div class="legal">
+      {% published_links "footer" %}
+      <span>© {% now "Y" %} APA Group</span>
+      <a href="{% tr '/en/privacy/' '/fr/confidentialite/' %}">{% tr "Privacy policy" "Confidentialité" %}</a>
+      <a href="{% tr '/en/terms/' '/fr/conditions/' %}">{% tr "Terms and conditions" "Conditions générales" %}</a>
+      <a href="{% tr '/en/supplier-policy/' '/fr/conditions-fournisseurs/' %}">{% tr "Supplier engagement and disclaimers" "Conditions de participation des fournisseurs" %}</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

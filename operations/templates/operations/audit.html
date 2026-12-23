@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load apa %}
+{% block title %}{% tr "Activity log" "Journal d’activité" %}{% endblock %}
+{% block content %}
+<h1>{% tr "Activity log" "Journal d’activité" %}</h1>
+<p>{% tr "Administrative event codes only. Private records and reasons are withheld." "Codes d’événements administratifs uniquement. Les dossiers privés et les motifs restent confidentiels." %}</p>
+<form method="get">
+  <label for="action">{% tr "Event code" "Code d’événement" %}</label>
+  <input name="action" id="action" value="{{ action }}" maxlength="120">
+  <button>{% tr "Filter" "Filtrer" %}</button>
+</form>
+<div role="region" aria-label="Audit" tabindex="0" style="overflow-x:auto">
+<table>
+  <thead><tr><th scope="col">UTC</th><th scope="col">{% tr "Account" "Compte" %}</th><th scope="col">{% tr "Module" "Module" %}</th><th scope="col">Code</th></tr></thead>
+  <tbody>
+    {% for event in page %}
+      <tr><td>{{ event.at }}</td><td>{{ event.actor_id|default:"—" }}</td><td>{{ event.resource }}</td><td>{{ event.action }}</td></tr>
+    {% empty %}<tr><td colspan="4">{% tr "No matching events." "Aucun événement correspondant." %}</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "operations/pager.html" %}
+{% endblock %}

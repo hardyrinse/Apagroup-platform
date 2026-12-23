@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load apa %}
+{% block title %}{% tr "Supplier records" "Dossiers fournisseurs" %}{% endblock %}
+{% block content %}
+<h1>{% if verifier %}{% tr "Supplier review" "Examen des fournisseurs" %}{% else %}{% tr "Verified suppliers" "Fournisseurs vérifiés" %}{% endif %}</h1>
+{% if verifier %}<p>{% tr "Assign a record to yourself before accessing evidence. Cases assigned to another reviewer remain private." "Prenez en charge un dossier pour accéder aux justificatifs. Les dossiers attribués à une autre personne restent confidentiels." %}</p>{% endif %}
+<form method="get">
+  <div class="grid">{{ form.as_div }}</div>
+  <button>{% tr "Filter suppliers" "Filtrer les fournisseurs" %}</button>
+  <a href="{% url 'supplier_index' lang %}">{% tr "Clear filters" "Effacer les filtres" %}</a>
+</form>
+<h2>{% tr "Results" "Résultats" %} · {{ page.paginator.count }}</h2>
+<div class="grid">
+  {% for record in page %}
+    <article class="card">
+      <h3>{{ record.organization.name }}</h3>
+      <p><strong>{{ record.status_label }}</strong> · {{ record.updated_at|date:"SHORT_DATE_FORMAT" }}</p>
+      <p>{{ record.capabilities.all|join:", " }}</p>
+      <p>{% tr "Operating countries" "Pays d’activité" %} · {{ record.countries.all|join:", " }}</p>
+      {% if verifier %}
+        {% if record.accessible %}
+          <a href="{% url 'supplier_detail' lang record.pk %}">{% if record.reviewer_grant_id == membership.pk %}{% tr "Open record" "Ouvrir le dossier" %}{% else %}{% tr "Review assignment" "Voir l’attribution" %}{% endif %}</a>
+        {% else %}<p>{% tr "Assigned to another reviewer" "Attribué à une autre personne" %}</p>{% endif %}
+      {% else %}
+        <p>{{ record.scope }}</p>
+        {% if record.manufacturing_countries.all %}<p>{% tr "Countries of manufacture" "Pays de fabrication" %} · {{ record.manufacturing_countries.all|join:", " }}</p>{% endif %}
+        {% if record.manufacturing %}<p>{% tr "Manufacturing capacity" "Capacité de production" %} · {{ record.manufacturing }}</p>{% endif %}
+        {% if record.distribution %}<p>{% tr "Distribution capacity" "Capacité de distribution" %} · {{ record.distribution }}</p>{% endif %}
+        <p>{{ record.contact }} · {{ record.email }} {{ record.phone }}</p>
+      {% endif %}
+    </article>
+  {% empty %}<p>{% tr "No matching suppliers." "Aucun fournisseur correspondant." %}</p>{% endfor %}
+</div>
+{% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">{% tr "Previous" "Précédent" %}</a>{% endif %}
+{% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">{% tr "Next" "Suivant" %}</a>{% endif %}
+{% endblock %}

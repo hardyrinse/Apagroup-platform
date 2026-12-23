@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load apa %}
+{% block title %}{% tr "Analytics" "Analyses" %}{% endblock %}
+{% block content %}
+<h1>{% tr "Analytics" "Analyses" %}</h1>
+<p>{% tr "Requests submitted to your team and supplier profiles created in the selected period (UTC). Each supplier counts once overall and once per matching operating country and industry. Staff count is current." "Demandes reçues par votre équipe et profils fournisseurs créés sur la période sélectionnée (UTC). Chaque fournisseur compte une fois au total et une fois par pays d’activité et secteur correspondant. L’effectif est actuel." %}</p>
+<form method="get">
+  {% if form.errors %}<p role="alert">{% tr "Review the filters below." "Vérifiez les filtres ci-dessous." %}</p>{% endif %}
+  {{ form.non_field_errors }}
+  <div class="grid">
+    {% for field in form %}<div>{{ field.label_tag }} {{ field }} {{ field.errors }}</div>{% endfor %}
+  </div>
+  <button>{% tr "Apply filters" "Appliquer les filtres" %}</button>
+  <a class="button secondary" href="{{ request.path }}">{% tr "Clear" "Réinitialiser" %}</a>
+  <button class="button secondary" name="format" value="csv">{% tr "Export CSV" "Exporter en CSV" %}</button>
+</form>
+{% if stats %}
+<h2>{% tr "Overview" "Vue d’ensemble" %}</h2>
+<div class="grid">
+  {% for activity,label,count in cards %}
+    <div class="card">
+      {% if activity %}<a href="{% querystring activity=activity page=None %}#requests">{{ label }}</a>
+      {% else %}{{ label }}{% endif %}
+      <br><strong style="font-size:1.75rem">{{ count }}</strong>
+    </div>
+  {% endfor %}
+</div>
+<div class="grid">
+{% for title,items,key in breakdown %}
+  <div>
+    <h3>{{ title }}</h3>
+    {% for code,label,total in items %}
+      <div>
+        <a href="{% if key == 'supplier' %}{% querystring supplier=code page=None %}{% elif key == 'country' %}{% querystring country=code page=None %}{% elif key == 'industry' %}{% querystring industry=code page=None %}{% else %}{% querystring status=code page=None %}{% endif %}">{{ label }}</a> · {{ total }}
+      </div>
+    {% empty %}—{% endfor %}
+  </div>
+{% endfor %}
+</div>
+<h2 id="requests">{% tr "Request activity" "Suivi des demandes" %}</h2>
+<p>{% tr "Ordered by latest update. Sourcing times run from submission to the first issue still in force. Superseded revisions are excluded." "Tri par dernière mise à jour. Le délai court du dépôt à la première diffusion encore en vigueur. Les versions remplacées sont exclues." %}</p>
+<div role="region" aria-labelledby="requests" tabindex="0" style="overflow-x:auto">
+  <table>
+    <thead><tr>{% for label in columns %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for cells in rows %}
+        <tr>{% for value in cells %}<td>{% if forloop.counter == 2 %}<a href="{% querystring client=value page=None %}">{{ value }}</a>{% else %}{{ value }}{% endif %}</td>{% endfor %}</tr>
+      {% empty %}<tr><td colspan="{{ columns|length }}">{% tr "No requests match." "Aucune demande correspondante." %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "operations/pager.html" %}
+{% if daily %}
+<h2 id="daily">{% tr "Recent daily reports" "Derniers rapports quotidiens" %}</h2>
+<p>{% tr "Team activity by UTC day, independent of the filters above. Each issue and receipt counts on its event date, including earlier revisions." "Activité de votre équipe par jour UTC, indépendamment des filtres ci-dessus. Chaque diffusion et réception compte à sa date, y compris les versions précédentes." %}</p>
+<div role="region" aria-labelledby="daily" tabindex="0" style="overflow-x:auto">
+<table>
+  <thead><tr>
+    <th scope="col">{% tr "Day" "Jour" %}</th>
+    <th scope="col">{% tr "Requests received" "Demandes reçues" %}</th>
+    <th scope="col">{% tr "Consultations issued" "Consultations diffusées" %}</th>
+    <th scope="col">{% tr "Quotations received" "Offres reçues" %}</th>
+    <th scope="col">{% tr "Completed" "Terminées" %}</th>
+    <th scope="col">{% tr "Generated" "Génération" %} UTC</th>
+  </tr></thead>
+  <tbody>{% for item in daily %}
+    <tr><th scope="row">{{ item.day }}</th><td>{{ item.requests }}</td><td>{{ item.consultations }}</td><td>{{ item.received }}</td><td>{{ item.completed }}</td><td>{{ item.generated_at }}</td></tr>
+  {% endfor %}</tbody>
+</table>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

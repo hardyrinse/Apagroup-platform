@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{{ title }}</h1>
+  {% if intro %}<p>{{ intro }}</p>{% endif %}
+  {% if options %}
+    <form method="post" action="/{{ lang }}/accounts/switch/">
+      {% csrf_token %}
+      <label for="membership">{% if fr %}Organisation et rôle{% else %}Organization and role{% endif %}</label>
+      <select name="membership" id="membership">
+        {% for item,role in options %}<option value="{{ item.pk }}" {% if item.pk == membership.pk %}selected{% endif %}>{{ item.organization.name }} · {{ role }}</option>{% endfor %}
+      </select>
+      {% if options|length > 1 %}<button>{% if fr %}Changer d’organisation{% else %}Switch organization{% endif %}</button>{% endif %}
+    </form>
+  {% endif %}
+  {% if form %}
+    {% if form.errors %}
+      <div role="alert">
+        <p>{% if fr %}Vérifiez les champs suivants.{% else %}Please check the following fields.{% endif %}</p>
+        {% for field in form %}
+          {% if field.errors %}<a href="#{{ field.id_for_label }}">{{ field.label }}</a>{% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button type="submit">{{ action }}</button>
+    </form>
+  {% endif %}
+  {% if links %}
+    <ul>
+      {% for href,label in links %}
+        <li><a href="{{ href }}">{{ label }}</a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</section>
+{% endblock %}

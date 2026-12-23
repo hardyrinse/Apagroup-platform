@@ -1,0 +1,558 @@
+{
+  "A": [
+    "Procurement Advisory and Management",
+    "Conseil et gestion des achats",
+    "Plan a procurement process, from a needs assessment to a tender evaluation grid.",
+    "Structurez vos achats, de l’analyse des besoins à la grille d’évaluation des offres."
+  ],
+  "A01": [
+    "Procurement strategy and planning",
+    "Stratégie et planification des achats"
+  ],
+  "A02": [
+    "Procurement needs assessment",
+    "Évaluation des besoins"
+  ],
+  "A03": [
+    "Tender and solicitation preparation",
+    "Préparation des dossiers d’appel d’offres et de consultation"
+  ],
+  "A04": [
+    "Bid evaluation advisory",
+    "Conseil en évaluation des offres"
+  ],
+  "A05": [
+    "Procurement documentation",
+    "Documentation des achats"
+  ],
+  "A06": [
+    "Contract administration support",
+    "Appui à la gestion des contrats"
+  ],
+  "A07": [
+    "Procurement compliance and transparency",
+    "Conformité et transparence des achats"
+  ],
+  "A08": [
+    "Procurement performance improvement",
+    "Amélioration de la performance des achats"
+  ],
+  "B": [
+    "Strategic Sourcing and Supplier Identification",
+    "Recherche stratégique de fournisseurs",
+    "Compare possible sources for a product, including manufacturers and regional distributors.",
+    "Comparez les sources d’approvisionnement possibles, notamment les fabricants et distributeurs régionaux."
+  ],
+  "B01": [
+    "Local and international supplier identification",
+    "Identification de fournisseurs locaux et internationaux"
+  ],
+  "B02": [
+    "Supplier market research",
+    "Étude du marché des fournisseurs"
+  ],
+  "B03": [
+    "Vendor prequalification support",
+    "Appui à la préqualification"
+  ],
+  "B04": [
+    "Manufacturer and distributor sourcing",
+    "Recherche de fabricants et de distributeurs"
+  ],
+  "B05": [
+    "Supplier capability assessments",
+    "Évaluation des capacités des fournisseurs"
+  ],
+  "B06": [
+    "Product specifications research",
+    "Recherche de spécifications techniques"
+  ],
+  "B07": [
+    "Competitive supplier comparisons",
+    "Comparaison concurrentielle des fournisseurs"
+  ],
+  "B08": [
+    "Supplier due diligence coordination",
+    "Coordination des vérifications préalables"
+  ],
+  "B09": [
+    "Regional supplier network development",
+    "Développement de réseaux régionaux de fournisseurs"
+  ],
+  "C": [
+    "Construction, Engineering and Infrastructure",
+    "Construction, ingénierie et infrastructures",
+    "Identify contractors and materials for works such as a water supply extension.",
+    "Identifiez les entreprises et les matériaux nécessaires à des travaux tels que l’extension d’un réseau d’eau."
+  ],
+  "C01": [
+    "Building construction",
+    "Construction de bâtiments"
+  ],
+  "C02": [
+    "Civil engineering",
+    "Génie civil"
+  ],
+  "C03": [
+    "Roads, bridges and transportation infrastructure",
+    "Routes, ponts et infrastructures de transport"
+  ],
+  "C04": [
+    "Water supply and sanitation",
+    "Alimentation en eau et assainissement"
+  ],
+  "C05": [
+    "Irrigation infrastructure",
+    "Infrastructures d’irrigation"
+  ],
+  "C06": [
+    "Electrical, mechanical and industrial engineering",
+    "Génie électrique, mécanique et industriel"
+  ],
+  "C07": [
+    "Renewable energy infrastructure",
+    "Infrastructures d’énergie renouvelable"
+  ],
+  "C08": [
+    "Telecommunications infrastructure",
+    "Infrastructures de télécommunications"
+  ],
+  "C09": [
+    "Mining infrastructure",
+    "Infrastructures minières"
+  ],
+  "C10": [
+    "Construction materials and equipment",
+    "Matériaux et matériel de construction"
+  ],
+  "C11": [
+    "Engineering, architectural and technical consultancy",
+    "Conseil en ingénierie, architecture et études techniques"
+  ],
+  "C12": [
+    "Contractors and subcontractors",
+    "Entreprises de travaux et sous-traitants"
+  ],
+  "D": [
+    "Energy, Utilities and Industrial Procurement",
+    "Énergie, services publics et achats industriels",
+    "Specify equipment and maintenance needs for a solar pumping station.",
+    "Précisez les besoins en équipement et en maintenance d’une station de pompage solaire."
+  ],
+  "D01": [
+    "Solar energy systems",
+    "Systèmes solaires"
+  ],
+  "D02": [
+    "Power generation equipment",
+    "Équipements de production électrique"
+  ],
+  "D03": [
+    "Transformers and distribution systems",
+    "Transformateurs et réseaux de distribution"
+  ],
+  "D04": [
+    "Electrical installations",
+    "Installations électriques"
+  ],
+  "D05": [
+    "Industrial machinery",
+    "Machines industrielles"
+  ],
+  "D06": [
+    "Manufacturing equipment",
+    "Équipements de production"
+  ],
+  "D07": [
+    "Pumps, generators and compressors",
+    "Pompes, groupes électrogènes et compresseurs"
+  ],
+  "D08": [
+    "Water treatment systems",
+    "Systèmes de traitement de l’eau"
+  ],
+  "D09": [
+    "Industrial spare parts",
+    "Pièces de rechange industrielles"
+  ],
+  "D10": [
+    "Maintenance and technical services",
+    "Maintenance et services techniques"
+  ],
+  "E": [
+    "Healthcare and Pharmaceutical Procurement",
+    "Achats de santé et de produits pharmaceutiques",
+    "Define laboratory equipment needs. Pharmaceutical sourcing requires appropriately licensed partners.",
+    "Définissez les besoins d’un laboratoire. L’approvisionnement pharmaceutique exige des partenaires dûment agréés."
+  ],
+  "E01": [
+    "Medical and hospital equipment",
+    "Équipements médicaux et hospitaliers"
+  ],
+  "E02": [
+    "Laboratory equipment",
+    "Équipements de laboratoire"
+  ],
+  "E03": [
+    "Diagnostic systems",
+    "Systèmes de diagnostic"
+  ],
+  "E04": [
+    "Medical consumables",
+    "Consommables médicaux"
+  ],
+  "E05": [
+    "Healthcare infrastructure",
+    "Infrastructures sanitaires"
+  ],
+  "E06": [
+    "Hospital construction and rehabilitation",
+    "Construction et réhabilitation d’hôpitaux"
+  ],
+  "E07": [
+    "Medical technology",
+    "Technologies médicales"
+  ],
+  "E08": [
+    "Pharmaceutical sourcing through appropriately licensed partners",
+    "Approvisionnement pharmaceutique par des partenaires dûment agréés"
+  ],
+  "E09": [
+    "Health program procurement",
+    "Achats pour les programmes de santé"
+  ],
+  "F": [
+    "Information Technology and Telecommunications",
+    "Informatique et télécommunications",
+    "Compare network equipment, installation services and support for several sites.",
+    "Comparez les équipements réseau, l’installation et l’assistance pour plusieurs sites."
+  ],
+  "F01": [
+    "Computers and office technology",
+    "Informatique et bureautique"
+  ],
+  "F02": [
+    "Software and enterprise systems",
+    "Logiciels et systèmes d’entreprise"
+  ],
+  "F03": [
+    "ICT infrastructure",
+    "Infrastructures TIC"
+  ],
+  "F04": [
+    "Networking equipment",
+    "Équipements réseau"
+  ],
+  "F05": [
+    "Telecommunications equipment",
+    "Équipements de télécommunications"
+  ],
+  "F06": [
+    "Data centers",
+    "Centres de données"
+  ],
+  "F07": [
+    "Cybersecurity",
+    "Cybersécurité"
+  ],
+  "F08": [
+    "Digital transformation",
+    "Transformation numérique"
+  ],
+  "F09": [
+    "Software development",
+    "Développement logiciel"
+  ],
+  "F10": [
+    "Technology consultancy",
+    "Conseil technologique"
+  ],
+  "F11": [
+    "Electronic security and communication systems",
+    "Systèmes électroniques de sécurité et de communication"
+  ],
+  "G": [
+    "Agriculture, Food Systems and Rural Development",
+    "Agriculture, systèmes alimentaires et développement rural",
+    "Plan equipment and cold storage needs for a producer cooperative.",
+    "Planifiez les besoins d’une coopérative en équipements et en stockage frigorifique."
+  ],
+  "G01": [
+    "Agricultural machinery",
+    "Machines agricoles"
+  ],
+  "G02": [
+    "Farm equipment",
+    "Matériel agricole"
+  ],
+  "G03": [
+    "Irrigation systems",
+    "Systèmes d’irrigation"
+  ],
+  "G04": [
+    "Seeds and agricultural inputs",
+    "Semences et intrants agricoles"
+  ],
+  "G05": [
+    "Fertilizers and soil management products",
+    "Engrais et produits d’amélioration des sols"
+  ],
+  "G06": [
+    "Livestock equipment",
+    "Matériel d’élevage"
+  ],
+  "G07": [
+    "Food processing machinery",
+    "Machines de transformation alimentaire"
+  ],
+  "G08": [
+    "Storage and cold-chain systems",
+    "Stockage et chaîne du froid"
+  ],
+  "G09": [
+    "Food distribution and logistics",
+    "Distribution et logistique alimentaires"
+  ],
+  "G10": [
+    "Agricultural infrastructure",
+    "Infrastructures agricoles"
+  ],
+  "G11": [
+    "Rural development procurement",
+    "Achats pour le développement rural"
+  ],
+  "H": [
+    "Transport, Logistics and Fleet Procurement",
+    "Transport, logistique et gestion de flotte",
+    "Compare fleet and freight options against delivery routes and schedules.",
+    "Comparez les solutions de transport et de fret selon les itinéraires et les délais de livraison."
+  ],
+  "H01": [
+    "Commercial and utility vehicles",
+    "Véhicules commerciaux et utilitaires"
+  ],
+  "H02": [
+    "Heavy-duty vehicles",
+    "Poids lourds"
+  ],
+  "H03": [
+    "Construction and agricultural machinery",
+    "Engins de chantier et machines agricoles"
+  ],
+  "H04": [
+    "Fleet sourcing",
+    "Recherche de véhicules pour les flottes"
+  ],
+  "H05": [
+    "Transportation services",
+    "Services de transport"
+  ],
+  "H06": [
+    "Freight and cargo",
+    "Fret et marchandises"
+  ],
+  "H07": [
+    "Warehousing and distribution",
+    "Entreposage et distribution"
+  ],
+  "H08": [
+    "Customs and logistics coordination",
+    "Coordination douanière et logistique"
+  ],
+  "H09": [
+    "Spare parts and maintenance",
+    "Pièces de rechange et maintenance"
+  ],
+  "I": [
+    "General Supplies and Institutional Procurement",
+    "Fournitures générales et achats institutionnels",
+    "Prepare a school furniture request with quantities by delivery site.",
+    "Préparez une demande de mobilier scolaire en précisant les quantités par site de livraison."
+  ],
+  "I01": [
+    "Office supplies and furniture",
+    "Fournitures et mobilier de bureau"
+  ],
+  "I02": [
+    "School furniture and educational materials",
+    "Mobilier scolaire et matériel pédagogique"
+  ],
+  "I03": [
+    "Institutional equipment",
+    "Équipements institutionnels"
+  ],
+  "I04": [
+    "Printing and stationery",
+    "Impression et papeterie"
+  ],
+  "I05": [
+    "Cleaning and sanitation supplies",
+    "Produits de nettoyage et d’assainissement"
+  ],
+  "I06": [
+    "Security equipment and services",
+    "Équipements et services de sécurité"
+  ],
+  "I07": [
+    "Uniforms and protective workwear",
+    "Uniformes et vêtements de protection"
+  ],
+  "I08": [
+    "Accommodation and catering",
+    "Hébergement et restauration"
+  ],
+  "I09": [
+    "General institutional supplies",
+    "Fournitures institutionnelles courantes"
+  ],
+  "J": [
+    "Professional, Technical and Consulting Services",
+    "Services professionnels, techniques et de conseil",
+    "Define the expertise and deliverables required for a feasibility study.",
+    "Définissez les compétences et les livrables attendus pour une étude de faisabilité."
+  ],
+  "J01": [
+    "Engineering and architectural consultancy",
+    "Conseil en ingénierie et architecture"
+  ],
+  "J02": [
+    "Environmental consultancy",
+    "Conseil environnemental"
+  ],
+  "J03": [
+    "Legal and regulatory advisory",
+    "Conseil juridique et réglementaire"
+  ],
+  "J04": [
+    "Financial and accounting services",
+    "Services financiers et comptables"
+  ],
+  "J05": [
+    "Audit services",
+    "Audit"
+  ],
+  "J06": [
+    "Project management",
+    "Gestion de projet"
+  ],
+  "J07": [
+    "Monitoring and evaluation",
+    "Suivi et évaluation"
+  ],
+  "J08": [
+    "Research and feasibility studies",
+    "Recherche et études de faisabilité"
+  ],
+  "J09": [
+    "Training and capacity development",
+    "Formation et renforcement des capacités"
+  ],
+  "J10": [
+    "Human resources",
+    "Ressources humaines"
+  ],
+  "J11": [
+    "Communications and public relations",
+    "Communication et relations publiques"
+  ],
+  "J12": [
+    "Translation and interpretation",
+    "Traduction et interprétation"
+  ],
+  "J13": [
+    "Specialized technical services",
+    "Services techniques spécialisés"
+  ],
+  "K": [
+    "Development, Humanitarian and Donor-Funded Procurement",
+    "Achats humanitaires et projets de développement financés par les bailleurs",
+    "Organize sourcing for a water and sanitation programme around its documented procedures.",
+    "Organisez les achats d’un programme d’eau et d’assainissement selon ses procédures documentées."
+  ],
+  "K01": [
+    "NGO procurement support",
+    "Appui aux achats des ONG"
+  ],
+  "K02": [
+    "Donor-funded procurement",
+    "Achats financés par les bailleurs"
+  ],
+  "K03": [
+    "Humanitarian sourcing",
+    "Approvisionnement humanitaire"
+  ],
+  "K04": [
+    "Emergency procurement advisory",
+    "Conseil en achats d’urgence"
+  ],
+  "K05": [
+    "Development program sourcing",
+    "Approvisionnement des programmes de développement"
+  ],
+  "K06": [
+    "Community infrastructure",
+    "Infrastructures communautaires"
+  ],
+  "K07": [
+    "Education and health project procurement",
+    "Achats pour les projets d’éducation et de santé"
+  ],
+  "K08": [
+    "WASH procurement",
+    "Achats pour l’eau, l’assainissement et l’hygiène"
+  ],
+  "K09": [
+    "Rural development",
+    "Développement rural"
+  ],
+  "K10": [
+    "Institutional capacity development",
+    "Renforcement des capacités institutionnelles"
+  ],
+  "K11": [
+    "Procurement transparency and accountability",
+    "Transparence et redevabilité des achats"
+  ],
+  "L": [
+    "Mining, Environment and Specialized Industrial Sourcing",
+    "Mines, environnement et approvisionnements industriels spécialisés",
+    "Identify potential providers of environmental monitoring instruments and maintenance.",
+    "Identifiez des fournisseurs d’instruments de surveillance environnementale et de services de maintenance."
+  ],
+  "L01": [
+    "Mining equipment",
+    "Équipements miniers"
+  ],
+  "L02": [
+    "Geological and surveying equipment",
+    "Équipements géologiques et topographiques"
+  ],
+  "L03": [
+    "Environmental monitoring equipment",
+    "Équipements de surveillance environnementale"
+  ],
+  "L04": [
+    "Laboratory and testing equipment",
+    "Équipements de laboratoire et d’essai"
+  ],
+  "L05": [
+    "Industrial consumables",
+    "Consommables industriels"
+  ],
+  "L06": [
+    "Waste management systems",
+    "Systèmes de gestion des déchets"
+  ],
+  "L07": [
+    "Environmental rehabilitation",
+    "Réhabilitation environnementale"
+  ],
+  "L08": [
+    "Specialized technical equipment",
+    "Équipements techniques spécialisés"
+  ],
+  "L09": [
+    "Industrial maintenance",
+    "Maintenance industrielle"
+  ]
+}

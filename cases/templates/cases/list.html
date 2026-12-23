@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load apa %}
+{% block title %}{% tr "Requests" "Demandes" %}{% endblock %}
+{% block content %}<section>
+<h1>{% tr "Requests" "Demandes" %}</h1>
+{% if membership.role == "client" %}<a class="button" href="/{{ lang }}/cases/new/">{% tr "New request" "Nouvelle demande" %}</a>{% endif %}
+{% if queue %}<h2>{% tr "Unassigned intake" "Demandes sans responsable" %}</h2>
+{% for pending in queue %}<form method="post">{% csrf_token %}{{ pending.reference }} · {{ pending.submitted_at }} <button name="claim" value="{{ pending.pk }}">{% tr "Take responsibility" "Prendre en charge" %}</button></form>{% endfor %}{% endif %}
+<form method="get"><label>{% tr "Status" "État" %}
+<select name="status"><option value="">{% tr "All" "Tous" %}</option>{% for value,title in states %}<option value="{{ value }}"{% if value == request.GET.status %} selected{% endif %}>{{ title }}</option>{% endfor %}</select></label>
+<button>{% tr "Filter" "Filtrer" %}</button></form>
+<div class="grid">
+{% for case in page %}
+<article class="card">
+<strong>{{ case.status_label }}</strong>
+<h2><a href="{{ case.get_absolute_url }}">{% if case.reference %}{{ case.reference }}{% else %}{% tr "Draft" "Brouillon" %} #{{ case.pk }}{% endif %}</a></h2>
+<p>{{ case.category_label }}</p>
+{% if case.due_date %}{% tr "Required by" "Date souhaitée" %} · {{ case.due_date }}
+{% if case.due_date < today and case.status != 'completed' and case.status != 'closed' and case.status != 'cancelled' %}<strong>{% tr "Overdue" "En retard" %}</strong>{% endif %}{% endif %}
+</article>
+{% empty %}<p>{% tr "No matching requests." "Aucune demande correspondante." %}</p>{% endfor %}
+</div>
+{% include 'cases/pages.html' %}
+</section>{% endblock %}

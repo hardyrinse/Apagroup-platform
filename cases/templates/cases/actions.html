@@ -1,0 +1,96 @@
+{% load apa %}
+{% if assignment %}
+  <section class="card">
+    <h2>{% tr "Assign the case" "Affecter la mission" %}</h2>
+    <p>{% tr "Sourcing needs both an evaluator and an approver. Advisory work needs only an officer." "Une consultation exige un évaluateur et un approbateur. Pour le conseil, seul un responsable est nécessaire." %}</p>
+    <form method="post">{% include "cases/version.html" %}{{ assignment.as_div }}
+      <button name="action" value="assign">{% tr "Assign" "Affecter" %}</button>
+    </form>
+  </section>
+{% endif %}
+{% if membership.role == "officer" and case.status != "cancelled" %}
+  {% if case.status == 'active' or case.status == 'completed' or case.status == 'closed' %}
+    <p>{{ case.kind_label }}
+    {% if case.workflow_id %} · {% tr "Workflow" "Circuit" %} #{{ case.workflow_id }}{% endif %}</p>
+    {% if case.kind == "sourcing" %}
+      <a href="/{{ lang }}/sourcing/case/{{ case.pk }}/" class="button">{% tr "Consultations and invitations" "Consultations et invitations" %}</a>
+    {% endif %}
+  {% endif %}
+  {% if "start" in actions or "review" in actions or "close" in actions %}
+    <form method="post">{% include "cases/version.html" %}
+      {% if "review" in actions %}<button name="action" value="review">{% tr "Begin review" "Commencer l’examen" %}</button>{% endif %}
+      {% if "start" in actions %}<button name="action" value="start">{% tr "Start work" "Démarrer la mission" %}</button>{% endif %}
+      {% if "close" in actions %}<button name="action" value="close">{% tr "Close case" "Clôturer le dossier" %}</button>{% endif %}
+    </form>
+  {% endif %}
+{% endif %}
+{% if "message" in actions %}
+  <section class="card">
+    <h2>{% tr "Correspondence" "Correspondance" %}</h2>
+    <form method="post">{% include "cases/version.html" %}
+      <label>{% tr "Action" "Action" %}
+        <select name="action">
+          {% if "reply" in actions %}<option value="reply"{% if request.POST.action == 'reply' %} selected{% endif %}>{% tr "Provide clarification" "Fournir la précision" %}</option>{% endif %}
+          <option value="message"{% if request.POST.action == "message" %} selected{% endif %}>{% tr "Send a shared message" "Envoyer un message partagé" %}</option>
+          {% if "feedback" in actions %}<option value="feedback"{% if request.POST.action == 'feedback' %} selected{% endif %}>{% tr "Review completed work" "Donner mon avis sur la mission" %}</option>{% endif %}
+          {% if "clarify" in actions %}<option value="clarify"{% if request.POST.action == 'clarify' %} selected{% endif %}>{% tr "Ask for clarification" "Demander une précision" %}</option>{% endif %}
+          {% if "cancel" in actions %}<option value="cancel"{% if request.POST.action == 'cancel' %} selected{% endif %}>{% tr "Cancel with reason" "Annuler avec motif" %}</option>{% endif %}
+        </select>
+      </label>
+      <label>{% tr "Message visible to the client and handling officer" "Message visible par le client et le responsable" %}
+        <textarea name="text" required maxlength="6000" rows="3">{% if request.POST.action == "message" or request.POST.action == "reply" or request.POST.action == "feedback" or request.POST.action == "clarify" or request.POST.action == "cancel" %}{{ request.POST.text }}{% endif %}</textarea>
+      </label>
+      <button>{% tr "Confirm action" "Confirmer l’action" %}</button>
+    </form>
+  </section>
+{% endif %}
+{% if "note" in actions %}
+  <details {% if errors %}open{% endif %}>
+    <summary>{% tr "Internal records" "Dossier interne" %}</summary>
+    <form method="post" enctype="multipart/form-data">{% include "cases/version.html" %}
+      <label>{% tr "Internal record type" "Type de note interne" %}
+        <select name="action">
+          <option value="note">{% tr "Private note" "Note interne" %}</option>
+          {% if "instruction" in actions %}<option value="instruction"{% if request.POST.action == 'instruction' %} selected{% endif %}>{% tr "Independently authorized instruction" "Instruction autorisée indépendamment" %}</option>{% endif %}
+        </select>
+      </label>
+      <label>{% tr "Notes or authorization reference (private)" "Notes ou référence de l’autorisation (interne)" %}
+        <textarea name="text" required maxlength="6000" rows="3">{% if request.POST.action == "note" or request.POST.action == "instruction" %}{{ request.POST.text }}{% endif %}</textarea>
+      </label>
+      <label>{% tr "Private supporting record or authorized contract (.txt)" "Justificatif interne ou contrat autorisé (.txt)" %}<input type="file" name="upload"></label>
+      <button name="record">{% tr "Save privately" "Enregistrer en interne" %}</button>
+    </form>
+  </details>
+{% endif %}
+{% if "plan" in actions %}
+  <section class="card">
+    <h2>{% tr "Milestones and delivery" "Jalons et livraison" %}</h2>
+    {% if case.kind == 'sourcing' or case.workflow.require_instruction %}
+      <p>{% tr "Record a separate authorization in Internal records before logging delivery. Internal approval alone cannot authorize an order." "Consignez une autorisation distincte dans le dossier interne avant d’enregistrer la livraison. La validation interne seule ne permet aucune commande." %}</p>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data">{% include "cases/version.html" %}
+      <label>{% tr "Milestone type" "Type de jalon" %}
+        <select name="action">
+          <option value="plan">{% tr "Plan" "Prévision" %}</option>
+          <option value="exception"{% if request.POST.action == "exception" %} selected{% endif %}>{% tr "Exception" "Incident" %}</option>
+          <option value="delivery"{% if request.POST.action == "delivery" %} selected{% endif %}>{% tr "Actual delivery" "Livraison effective" %}</option>
+        </select>
+      </label>
+      <label>{% tr "Date" "Date" %} <input type="date" name="date" value="{{ request.POST.date }}" required></label>
+      <label>{% tr "Milestone details" "Détails du jalon" %}
+        <textarea name="text" required maxlength="6000" rows="3">{% if request.POST.action == "plan" or request.POST.action == "exception" or request.POST.action == "delivery" %}{{ request.POST.text }}{% endif %}</textarea>
+      </label>
+      <label>{% tr "Delivery or milestone document (.txt)" "Document de livraison ou de jalon (.txt)" %}<input type="file" name="upload"></label>
+      <label><input type="checkbox" name="release"{% if request.POST.release %} checked{% endif %}>
+        {% tr "Share this milestone and any attached file with the client" "Communiquer ce jalon et toute pièce jointe au client" %}
+      </label>
+      <button>{% tr "Save milestone" "Enregistrer le jalon" %}</button>
+    </form>
+    <form method="post">{% include "cases/version.html" %}
+      <label>{% tr "Completion summary for the client" "Bilan de fin de mission pour le client" %}
+        <textarea name="text" required maxlength="6000" rows="3">{% if request.POST.action == "complete" %}{{ request.POST.text }}{% endif %}</textarea>
+      </label>
+      <button name="action" value="complete">{% tr "Complete assignment" "Terminer la mission" %}</button>
+    </form>
+  </section>
+{% endif %}

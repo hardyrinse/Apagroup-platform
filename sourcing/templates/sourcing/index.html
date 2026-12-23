@@ -1,0 +1,36 @@
+{% extends 'sourcing/layout.html' %}
+{% load apa %}
+{% block body %}
+<h1>{% if membership.role == 'supplier' %}{% tr 'Invitations and quotations' 'Invitations et offres' %}{% else %}{% tr 'Requests for quotation' 'Consultations' %}{% endif %}</h1>
+{% if membership.role == 'officer' and case.status == 'active' and can_create %}
+  <p><a class="button" href="{% url 'sourcing:new' lang case.pk %}">{% tr 'Create request for quotation' 'Créer une consultation' %}</a></p>
+{% elif membership.role == 'officer' and not case %}
+  <p><a href="/{{ lang }}/cases/">{% tr 'Select an active assignment to start sourcing' 'Sélectionnez une mission active pour lancer une consultation' %}</a></p>
+{% endif %}
+<div class="grid">
+{% for item in page %}
+  <article class="card">
+    <h2>
+    {% if membership.role == 'supplier' %}
+      <a href="{% url 'sourcing:respond' lang item.pk %}">{% tr 'Invitation' 'Invitation' %} {{ item.pk }} · v{{ item.rfq.revision }}</a>
+    {% else %}
+      <a href="{% url 'sourcing:detail' lang item.pk %}">{{ item.case.reference }} · #{{ item.pk }} / v{{ item.revision }}</a>
+    {% endif %}
+    </h2>
+    <strong>{{ item.label }}</strong>
+    {% if membership.role == 'supplier' %}
+      <p>{{ item.rfq.terms|truncatechars:110 }}</p>
+      <p>{% tr 'Deadline' 'Date limite' %} · {{ item.rfq.closes|date:"SHORT_DATETIME_FORMAT" }} UTC</p>
+      {% if item.received %}<p>{% tr 'Quotation received' 'Offre reçue' %}</p>{% endif %}
+    {% else %}
+      <p>{{ item.terms|truncatechars:110 }}</p>
+      <p>{% tr 'Deadline' 'Date limite' %} · {{ item.closes|date:"SHORT_DATETIME_FORMAT" }} UTC</p>
+    {% endif %}
+  </article>
+{% empty %}
+  <p>{% tr 'No consultations in this workspace.' 'Aucune consultation dans cet espace.' %}</p>
+{% endfor %}
+</div>
+{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">{% tr 'Previous' 'Précédent' %}</a>{% endif %}
+{% if page.has_next %}<a href="?page={{ page.next_page_number }}">{% tr 'Next' 'Suivant' %}</a>{% endif %}
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends 'base.html' %}{% load apa static %}
+{% block title %}{% if section == 'home' %}{{ body }}{% else %}{{ title }}{% endif %}{% endblock %}
+{% block main %}
+{% if section == 'home' %}
+<section class="hero">
+  <div class="container">
+    <div class="hero-copy">
+      <p class="eyebrow">{% tr "Africa Procurement Advisory Group" "Africa Procurement Advisory Group" %}</p>
+      <h1>{{ body }}</h1>
+      <p class="lead">{% if intro %}{{ intro }}{% else %}{% tr "APA Group helps organizations define what they need, identify potential suppliers in Africa and international markets, and follow delivery from planning through implementation." "APA Group accompagne les organisations dans la définition de leurs besoins, la recherche de fournisseurs en Afrique et à l’international et le suivi de la mise en œuvre jusqu’à la livraison." %}{% endif %}</p>
+      <div class="actions">
+        <a class="button" href="{% tr '/en/request/' '/fr/demande/' %}">{% tr "Request procurement support" "Demander un accompagnement" %}<span aria-hidden="true">→</span></a>
+        <a class="button secondary" href="{% tr '/en/suppliers/' '/fr/fournisseurs/' %}">{% tr "Become a supplier or partner" "Devenir fournisseur ou partenaire" %}</a>
+      </div>
+    </div>
+  </div>
+  {% if obj.image_id %}<img src="{% url 'image_public' lang obj.image.key %}" alt="{{ image_alt }}" class="hero-art" fetchpriority="high">
+  {% else %}<img src="{% static 'port.svg' %}" alt="" class="hero-art" fetchpriority="high">{% endif %}
+</section>
+{% else %}
+<div class="page-band">
+  <div class="container">
+    <nav class="crumbs" aria-label="{% tr 'Breadcrumb' 'Fil d’Ariane' %}">
+      <a href="/{{ lang }}/">{% tr "Home" "Accueil" %}</a>
+      {% if detail %}
+        <span aria-hidden="true">/</span>
+        <a href="../">{% if section == 'services' %}Services{% elif section == 'industries' %}{% tr "Industries" "Secteurs" %}{% elif section == 'insights' %}{% tr "Insights" "Analyses" %}{% else %}{% tr "Opportunities" "Opportunités" %}{% endif %}</a>
+        {% if parent %}<span aria-hidden="true">/</span><a href="{{ parent.url }}">{{ parent.label }}</a>{% endif %}
+      {% endif %}
+    </nav>
+    <h1>{{ title }}</h1>
+    {% if obj.image_id %}<img src="{% url 'image_public' lang obj.image.key %}" alt="{{ image_alt }}" style="max-width:100%;max-height:400px">{% endif %}
+    {% if detail and obj.date %}<p>{{ obj.date }} · {{ obj.attribution }}{% if obj.source %} · <a rel="noopener noreferrer" href="{{ obj.source }}">Source</a>{% endif %}</p>{% endif %}
+    {% if body %}<p class="lead">{{ body|linebreaksbr }}</p>{% endif %}
+    {% if detail and section == 'services' %}
+    <a class="button" href="{% tr '/en/request/' '/fr/demande/' %}?category={{ obj.code }}">{% tr "Request support" "Faire une demande" %} →</a>
+    {% elif section == 'suppliers' %}
+    <div class="actions">
+      {% if membership.role == "supplier" %}<a class="button" href="/{{ lang }}/relations/">{% tr "My supplier profile" "Mon profil fournisseur" %}</a>{% elif not membership %}<a class="button" href="/{{ lang }}/accounts/register/?role=supplier">{% tr "Register as a supplier" "S’inscrire comme fournisseur" %} →</a>{% endif %}
+      <a class="button secondary" href="{% tr '/en/partnerships/' '/fr/partenariats/' %}">{% tr "Propose a partnership" "Proposer un partenariat" %}</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% if section == 'home' or section == 'services' or items %}
+<section class="container directory-wrap">
+  {% if not detail and section == 'services' or section == 'home' %}
+  <div class="service-tools">
+    {% if section == "home" %}<div><span class="eyebrow">{% tr "Explore our expertise" "Découvrir notre expertise" %}</span><h2>{% tr "Our services" "Nos services" %}</h2></div>{% endif %}
+    <form class="find" role="search" action="/{{ lang }}/services/">
+      <input type="search" name="q" value="{{ q }}" maxlength="120" placeholder="{% tr 'Search services or categories' 'Rechercher un service ou une catégorie' %}" aria-label="{% tr 'Search services or categories' 'Rechercher un service ou une catégorie' %}">
+      <button aria-label="{% tr 'Search' 'Rechercher' %}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+    </form>
+  </div>
+  {% if q %}<p>{{ pager.paginator.count }} {% tr "results" "résultats" %} · <a href="/{{ lang }}/services/">{% tr "Clear search" "Effacer la recherche" %}</a></p>{% endif %}
+  {% elif detail and items %}<h2>{% if section == "industries" %}{% tr "Related services" "Services associés" %}{% else %}{% tr "Areas of support" "Domaines d’accompagnement" %}{% endif %}</h2>{% endif %}
+  {% if items %}
+  <div class="directory">
+    {% for item in items %}
+    <a class="card offer" href="{{ item.url }}">
+      {% if item.item.kind == 'division' %}
+        <svg class="icon" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><use href="{% static 'sectors.svg' %}#{{ item.item.code|first }}"/></svg>
+      {% elif item.item.date %}<small>{{ item.item.date }}</small>{% endif %}
+      <span class="north" aria-hidden="true">↗</span>
+      <h3>{{ item.label }}</h3>
+      {% if item.body %}<p>{{ item.body|truncatechars:190 }}</p>{% endif %}
+    </a>
+    {% endfor %}
+  </div>
+  {% include 'sitepages/pager.html' %}
+  {% endif %}
+  {% if related %}<h2>{% tr "Related industries" "Secteurs associés" %}</h2><div class="actions">{% for item in related %}<a class="button secondary" href="{{ item.url }}">{{ item.label }}</a>{% endfor %}</div>{% endif %}
+</section>
+{% elif not detail and section == "insights" or not detail and section == "opportunities" %}
+<div class="container slab">
+  <p>{% if section == 'insights' %}{% tr "No articles are currently published." "Aucun article n’est publié pour le moment." %}{% else %}{% tr "No opportunities are currently published." "Aucune opportunité n’est publiée pour le moment." %}{% endif %}</p>
+</div>
+{% elif detail and section == "opportunities" %}
+<div class="container slab">
+  <p>{% tr "Deadline" "Échéance" %} · {{ obj.deadline }} UTC</p>
+  {% if interested %}<p>{% tr "Interest recorded." "Intérêt enregistré." %}</p>
+  {% elif closed %}<p>{% tr "Closed" "Clôturé" %}</p>
+  {% elif membership.role == "supplier" %}<form method="post">{% csrf_token %}<button>{% tr "Express interest" "Manifester mon intérêt" %}</button></form>
+  {% elif not membership %}<a href="/{{ lang }}/accounts/login/?next={{ request.path|urlencode }}">{% tr "Sign in as a supplier to express interest" "Connectez-vous comme fournisseur pour manifester votre intérêt" %}</a>
+  {% else %}<p>{% tr "Only suppliers can express interest." "Seuls les fournisseurs peuvent manifester leur intérêt." %}</p>{% endif %}
+</div>
+{% elif form %}
+<div class="container slab">
+  <form method="post">{% csrf_token %}
+    {% if form.errors %}<p class="error" role="alert">{% tr "Please correct the errors below." "Veuillez corriger les erreurs ci-dessous." %}</p>{% endif %}
+    {{ form.as_div }}
+    <button>{% tr "Send inquiry" "Envoyer la demande" %} →</button>
+  </form>
+</div>
+{% endif %}
+{% if section == "home" or section == "solutions" %}
+<section class="process">
+  <div class="container">
+    <span class="eyebrow">{% tr "Our approach" "Notre approche" %}</span>
+    <h2>{% tr "How it works" "Les étapes de votre projet" %}</h2>
+    <ol>
+      <li><h3>{% tr "Define the need" "Définir le besoin" %}</h3><a href="{% tr '/en/request/' '/fr/demande/' %}">{% tr "Describe your project" "Décrire votre projet" %} →</a></li>
+      <li><h3>{% tr "Identify suppliers" "Identifier les fournisseurs" %}</h3><a href="{% tr '/en/request/' '/fr/demande/' %}{% if "B" in featured_codes %}?category=B{% endif %}">{% tr "Request sourcing" "Rechercher des fournisseurs" %} →</a></li>
+      <li><h3>{% tr "Compare options" "Comparer les options" %}</h3><a href="{% tr '/en/request/' '/fr/demande/' %}{% if "A04" in featured_codes %}?category=A04{% endif %}">{% tr "Request advice" "Demander conseil" %} →</a></li>
+      <li><h3>{% tr "Follow delivery" "Suivre la livraison" %}</h3><a href="/{{ lang }}/portal/">{% tr "Open your portal" "Ouvrir votre espace" %} →</a></li>
+    </ol>
+  </div>
+</section>
+{% if featured %}<section class="container slab"><h2>{% tr "Opportunities and insights" "Opportunités et analyses" %}</h2>{% for item in featured %}<a class="card" href="{{ item.url }}">{{ item.item.date }} · {{ item.label }}</a>{% endfor %}</section>{% endif %}
+{% endif %}
+{% if not form %}
+<div class="container cta">
+  <h2>{% tr "Discuss your procurement needs" "Parlons de vos besoins en achats" %}</h2>
+  <a class="button" href="/{{ lang }}/contact/">{% tr "Contact us" "Nous contacter" %} →</a>
+</div>
+{% endif %}
+{% endblock %}

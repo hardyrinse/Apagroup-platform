@@ -1,0 +1,3 @@
+{% load apa %}
+{% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">{% tr "Previous" "Précédent" %}</a>{% endif %}
+{% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">{% tr "Next" "Suivant" %}</a>{% endif %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% load apa %}
+{% block title %}{% tr "Record changed" "Dossier modifié" %}{% endblock %}
+{% block content %}
+<h1>{% tr "Record changed" "Dossier modifié" %}</h1>
+<p role="alert">{% tr "An earlier update changed this record. Review the latest version before retrying." "Ce dossier a déjà été modifié. Consultez la nouvelle version avant de réessayer." %}</p>
+<a href="{{ request.path }}">{% tr "View current version" "Voir la version actuelle" %}</a>
+{% endblock %}

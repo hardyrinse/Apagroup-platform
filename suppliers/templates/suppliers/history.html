@@ -1,0 +1,40 @@
+{% load apa %}
+<section id="evidence">
+  <h2>{% tr "Evidence" "Justificatifs" %}</h2>
+  {% for submission in evidence %}
+    <article class="card">
+      <h3>#{{ submission.pk }} · {{ submission.description }}</h3>
+      <p>{{ submission.created_at|date:"DATETIME_FORMAT" }} UTC · {% tr "Age" "Ancienneté" %} {{ submission.created_at|timesince }}</p>
+      <ul>{% for label, doc in submission.documents %}<li>{{ label }} · {% document_link doc %}</li>{% endfor %}</ul>
+      {% if submission.snapshot.certificate_scope %}<p>{% tr "Certificate scope" "Portée du certificat" %} · {{ submission.snapshot.certificate_scope }}</p>{% endif %}
+      {% if submission.snapshot.valid_until %}<p>{% tr "Certificate expiry" "Expiration du certificat" %} · {{ submission.snapshot.valid_until }}</p>{% endif %}
+      <details>
+        <summary>{% tr "Profile at submission" "Profil lors du dépôt" %}</summary>
+        <p>{{ submission.snapshot.organization }} · {{ submission.snapshot.country }}</p>
+        <p>{{ submission.snapshot.contact }} · {{ submission.snapshot.email }} {{ submission.snapshot.phone }}</p>
+        <p>{% tr "Operating countries" "Pays d’activité" %} · {{ submission.snapshot.countries|join:", " }}</p>
+        <p>{% tr "Capability codes" "Codes des compétences" %} · {{ submission.snapshot.capabilities|join:", " }}</p>
+        <p>{{ submission.snapshot.scope|linebreaksbr }}</p>
+        {% if submission.snapshot.registration_number %}<p>{% tr "Registration number" "Numéro d’immatriculation" %} · {{ submission.snapshot.registration_number }}</p>{% endif %}
+        {% if submission.snapshot.registered_address %}<p>{% tr "Registered address" "Adresse du siège" %} · {{ submission.snapshot.registered_address|linebreaksbr }}</p>{% endif %}
+        {% if submission.snapshot.manufacturing %}<p>{% tr "Manufacturing capacity" "Capacité de production" %} · {{ submission.snapshot.manufacturing|linebreaksbr }}</p>{% endif %}
+        {% if submission.snapshot.manufacturing_countries %}<p>{% tr "Countries of manufacture" "Pays de fabrication" %} · {{ submission.snapshot.manufacturing_countries|join:", " }}</p>{% endif %}
+        {% if submission.snapshot.distribution %}<p>{% tr "Distribution capacity" "Capacité de distribution" %} · {{ submission.snapshot.distribution|linebreaksbr }}</p>{% endif %}
+        {% if submission.snapshot.experience %}<p>{% tr "Prior experience" "Expérience antérieure" %} · {{ submission.snapshot.experience|linebreaksbr }}</p>{% endif %}
+      </details>
+    </article>
+  {% empty %}<p>{% tr "No evidence uploaded." "Aucun justificatif déposé." %}</p>{% endfor %}
+  {% if evidence.has_previous %}<a href="{% querystring batch=evidence.previous_page_number %}#evidence">{% tr "Newer" "Plus récents" %}</a>{% endif %}
+  {% if evidence.has_next %}<a href="{% querystring batch=evidence.next_page_number %}#evidence">{% tr "Older" "Plus anciens" %}</a>{% endif %}
+</section>
+<section>
+  <h2>{% tr "Verification history" "Historique des vérifications" %}</h2>
+  <ol>{% for event in history %}
+    <li>
+      <strong>{{ event.label }}</strong> · {{ event.created_at|date:"DATETIME_FORMAT" }} UTC
+      {% if event.evidence_id %} · {% tr "Evidence" "Justificatif" %} #{{ event.evidence_id }}{% endif %}
+      {% if membership.role == "verifier" %} · {{ event.actor.username }}{% endif %}
+      {% if event.reason %}<p>{{ event.reason|linebreaksbr }}</p>{% endif %}
+    </li>
+  {% empty %}<li>{% tr "No review started." "Aucun examen commencé." %}</li>{% endfor %}</ol>
+</section>

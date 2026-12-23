@@ -1,0 +1,8 @@
+{% load apa %}
+{% if pager.has_other_pages %}
+<nav class="pager" aria-label="Pagination">
+    {% if pager.has_previous %}<a href="?q={{ q|urlencode }}&amp;page={{ pager.previous_page_number }}">← {% tr "Previous" "Précédent" %}</a>{% endif %}
+    <span>{{ pager.number }} / {{ pager.paginator.num_pages }}</span>
+    {% if pager.has_next %}<a href="?q={{ q|urlencode }}&amp;page={{ pager.next_page_number }}">{% tr "Next" "Suivant" %} →</a>{% endif %}
+</nav>
+{% endif %}
