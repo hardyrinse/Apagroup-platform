@@ -1,4 +1,3 @@
-import os
 from datetime import datetime
 from functools import wraps
 
@@ -14,6 +13,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_http_methods
 
 from accounts.models import Membership
+from core.files import scanner_configured
 from core.i18n import tr
 from core.models import Document
 
@@ -135,7 +135,7 @@ def backup_time():
 def system(request):
     policy, _ = Policy.objects.select_for_update().get_or_create(pk=1)
     if request.method == "POST" and "rescan" in request.POST:
-        if not os.getenv("APA_CLAMDSCAN") or policy.scan_requested_by_id:
+        if not scanner_configured() or policy.scan_requested_by_id:
             raise Http404
         end = (
             Document.objects.filter(status="quarantined")
@@ -191,7 +191,7 @@ def system(request):
             "quarantine": Document.objects.filter(status="quarantined").count(),
             "adapter": settings.EMAIL_BACKEND.split(".")[-2],
             "access": access,
-            "scanner": bool(os.getenv("APA_CLAMDSCAN")),
+            "scanner": bool(scanner_configured()),
             "scanning": bool(policy.scan_requested_by_id),
             "latest": Delivery.objects.filter(state="sent")
             .order_by("-sent_at")

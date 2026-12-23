@@ -2,6 +2,8 @@
 
 import hashlib
 import os
+import socket
+import struct
 import subprocess
 from pathlib import Path
 
@@ -59,7 +61,32 @@ def validate(upload):
     return data, ext
 
 
+def scanner_configured():
+    return bool(os.getenv("APA_CLAMD_SOCKET") or os.getenv("APA_CLAMDSCAN"))
+
+
+def scan_socket(path, data):
+    """Send a bounded INSTREAM request to a local ClamAV daemon, fail closed."""
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+            client.settimeout(15)
+            client.connect(path)
+            client.sendall(b"zINSTREAM\0")
+            client.sendall(struct.pack("!I", len(data)) + data + bytes(4))
+            reply = bytearray()
+            while len(reply) < 256 and not reply.endswith(b"\0"):
+                part = client.recv(256 - len(reply))
+                if not part:
+                    break
+                reply.extend(part)
+            return "cleared" if reply == b"stream: OK\0" else "quarantined"
+    except OSError:
+        return "quarantined"
+
+
 def scan(data, ext):
+    if path := os.getenv("APA_CLAMD_SOCKET"):
+        return scan_socket(path, data)
     scanner = os.environ.get("APA_CLAMDSCAN")
     if not scanner:
         return "cleared" if ext == ".txt" and not settings.PRODUCTION else "quarantined"
@@ -69,7 +96,11 @@ def scan(data, ext):
         )
     except (OSError, subprocess.TimeoutExpired):
         return "quarantined"
-    return "cleared" if result.returncode == 0 and b"stream: OK" in result.stdout else "quarantined"
+    return (
+        "cleared"
+        if result.returncode == 0 and result.stdout.strip() == b"stream: OK"
+        else "quarantined"
+    )
 
 
 @transaction.atomic

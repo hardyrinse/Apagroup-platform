@@ -28,7 +28,7 @@ def local_server(data):
         address = "127.0.0.1:%d" % sock.getsockname()[1]
     base = "http://" + address
     environment = dict(os.environ, APA_DATA=str(data), APA_ENV="local", SITE_URL=base)
-    for name in ["PGDATABASE", "APA_CLAMDSCAN"]:
+    for name in ["PGDATABASE", "APA_CLAMDSCAN", "APA_CLAMD_SOCKET"]:
         environment.pop(name, None)
 
     def manage(*command):
@@ -99,6 +99,40 @@ def layouts(page, base):
     page.evaluate("document.body.style.zoom='200%'")
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     page.set_viewport_size({"width": 390, "height": 850})
+
+
+def mobile_connection(page, base):
+    protocol = page.context.new_cdp_session(page)
+    protocol.send("Network.enable")
+    protocol.send("Network.setCacheDisabled", {"cacheDisabled": True})
+    protocol.send(
+        "Network.emulateNetworkConditions",
+        {"offline": False, "latency": 120, "downloadThroughput": 200000, "uploadThroughput": 80000},
+    )
+    try:
+        assert page.goto(base + "/fr/contact/").ok
+        page.fill("[name=organization]", "Coopérative")
+        page.fill("[name=message]", "Transport")
+        page.route("**/en/contact/", lambda route: route.abort("internetdisconnected"), times=1)
+        page.locator(".switch a").click()
+        expect(page.locator("main [role=alert]")).to_be_visible()
+        expect(page.locator("[name=message]")).to_have_value("Transport")
+        start = time.monotonic()
+        page.locator(".switch a").click()
+        expect(page.locator("html")).to_have_attribute("lang", "en")
+        switch_ms = round(1000 * (time.monotonic() - start))
+        expect(page.locator("[name=organization]")).to_have_value("Coopérative")
+        expect(page.locator("[name=message]")).to_have_value("Transport")
+        print(
+            "Cold contact page, 120 ms latency, 1.6 Mbit/s",
+            page.evaluate(
+                "({loadMs:Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd),cls})"
+            ),
+            "language switch ms",
+            switch_ms,
+        )
+    finally:
+        protocol.detach()
 
 
 def journey(page, base, data, lang):
@@ -186,6 +220,7 @@ if __name__ == "__main__":
             ),
         )
         layouts(page, base)
+        mobile_connection(page, base)
         for locale in ("fr", "en"):
             journey(page, base, Path(directory), locale)
         assert not errors, errors

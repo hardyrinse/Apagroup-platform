@@ -4,13 +4,13 @@ No user-facing document query or manual clearance operation is offered. Membersh
 and content are rechecked on either side of the external scan, outside DB locks.
 """
 
-import os
 from hashlib import sha256
 from pathlib import Path
 
 from django.db import transaction
 
 from core import files
+from core.files import scanner_configured
 from core.models import Document
 
 from .models import Policy
@@ -25,7 +25,7 @@ def authorized(policy):
         and actor.role == "admin"
         and actor.organization.kind == "staff"
         and actor.user.is_active
-        and os.getenv("APA_CLAMDSCAN")
+        and scanner_configured()
     )
 
 

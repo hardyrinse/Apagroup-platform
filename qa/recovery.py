@@ -47,7 +47,24 @@ def exercise(restore, folder):
 
         from accounts.models import Membership
 
-        Membership.objects.update(active=False)
+        # Only the nine known synthetic accounts may ever be changed here.
+        names = {
+            "officer",
+            "evaluator",
+            "approver",
+            "verifier",
+            "client",
+            "unrelated",
+            "supplier",
+            "alternate",
+            "uninvited",
+        }
+        if (
+            set(User.objects.values_list("username", flat=True)) != names
+            or User.objects.exclude(email__endswith="@example.invalid").exists()
+        ):
+            raise RuntimeError("Unexpected restore fixture")
+        Membership.objects.filter(user__username__in=names).update(active=False)
         for account in User.objects.all():
             account.username = "prior-" + account.username
             account.save(update_fields=["username"])
@@ -80,9 +97,19 @@ if __name__ == "__main__":
                 )
                 environment.pop("PGDATABASE", None)
                 environment.pop("APA_CLAMDSCAN", None)
+                environment.pop("APA_CLAMD_SOCKET", None)
                 subprocess.run(
                     [sys.executable, "-m", "qa.recovery", mode], env=environment, check=True
                 )
     else:
+        if (
+            len(sys.argv) != 2
+            or sys.argv[1] not in ("original", "restored")
+            or os.getenv("PGDATABASE")
+            or os.getenv("APA_ENV") != "local"
+            or Path(os.environ["APA_DATA"]).name != sys.argv[1]
+            or os.environ.get("DJANGO_SETTINGS_MODULE") != "config.settings"
+        ):
+            raise SystemExit("Run python -m qa.recovery on its own")
         django.setup()
         exercise(sys.argv[1] == "restored", Path(os.environ["APA_DATA"]).parent)

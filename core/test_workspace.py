@@ -53,3 +53,39 @@ class Workspace(TestCase):
         self.assertEqual(doc.status, "quarantined")
         self.client.force_login(client)
         self.assertEqual(self.client.get(doc.download_url("en")).status_code, 404)
+
+    def test_local_scanner_protocol_requires_explicit_verdict(self):
+        import socket
+        from concurrent.futures import ThreadPoolExecutor
+        from tempfile import TemporaryDirectory
+
+        from .files import scan_socket
+
+        with TemporaryDirectory() as folder, socket.socket(socket.AF_UNIX) as server:
+            path = folder + "/test"
+            self.assertEqual(scan_socket(path, b"data"), "quarantined")
+            server.bind(path)
+            server.listen()
+            server.settimeout(3)
+
+            def respond(verdict):
+                connection, _ = server.accept()
+                with connection:
+                    connection.settimeout(3)
+                    with connection.makefile("rb") as stream:
+                        self.assertEqual(stream.read(10), b"zINSTREAM\0")
+                        self.assertEqual(stream.read(4), bytes([0, 0, 0, 4]))
+                        self.assertEqual(stream.read(4), b"data")
+                        self.assertEqual(stream.read(4), bytes(4))
+                        connection.sendall(verdict)
+
+            with ThreadPoolExecutor(1) as pool:
+                for reply, expected in [
+                    (b"stream: OK\0", "cleared"),
+                    (b"stream: flagged FOUND\0", "quarantined"),
+                    (b"stream: OK", "quarantined"),
+                    (b"ERROR\0", "quarantined"),
+                ]:
+                    task = pool.submit(respond, reply)
+                    self.assertEqual(scan_socket(path, b"data"), expected)
+                    task.result()

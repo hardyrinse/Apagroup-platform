@@ -1,0 +1,50 @@
+# App tier only. Bind behind a local TLS terminator. Database and SMTP are external.
+x-runtime: &runtime
+  image: ${APA_IMAGE:?Set APA_IMAGE to the tested release image}
+  env_file:
+    - ${APA_PRODUCTION_ENV:?Set APA_PRODUCTION_ENV to a protected configuration path}
+  environment:
+    APA_ENV: production
+    APA_TRUST_TLS_PROXY: "1"
+    APA_CLAMD_SOCKET: /run/clamav/clamd.ctl
+  volumes:
+    - type: bind
+      source: ${APA_SCANNER_DIRECTORY:?Specify a private clamd socket directory}
+      target: /run/clamav
+      read_only: true
+      bind:
+        create_host_path: false
+    - app-data:/var/lib/apa
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+services:
+  migrate:
+    <<: *runtime
+    command: ["python", "manage.py", "migrate", "--noinput"]
+  web:
+    <<: *runtime
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${APA_PORT:-8080}:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-m", "core.healthcheck"]
+      interval: 30s
+      start_period: 10s
+      timeout: 6s
+      retries: 3
+  worker:
+    <<: *runtime
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: ["python", "manage.py", "process_jobs", "--watch"]
+    restart: unless-stopped
+volumes:
+  app-data:
