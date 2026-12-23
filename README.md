@@ -38,6 +38,8 @@ Registration creates independent organizations. Create a staff administrator loc
 
 ## Validate
 
+For the isolated SMTP, scanner and browser checks, also install OpenSSL, Docker Engine, Node.js and npm. Only the accessibility runner needs npm. The scanner check downloads a pinned image and runs it with networking disabled and a temporary signature database.
+
 ```sh
 ruff check .
 ruff format --check .
@@ -45,8 +47,12 @@ mypy accounts cases config core operations qa sitepages sourcing suppliers
 python manage.py makemigrations --check --dry-run
 python manage.py test
 python -m qa.recovery
+python -m qa.smtp
+python -m qa.clamav
 python -m playwright install chromium
-python -m qa.browser
+npm ci --ignore-scripts --prefix qa/a11y
+npm audit --prefix qa/a11y
+python -m qa.browser --a11y
 python -m qa.release
 pip-audit --no-deps --disable-pip -r requirements-dev.txt
 ```

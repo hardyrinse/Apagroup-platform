@@ -40,3 +40,7 @@ A fresh dependency check flagged Pillow 13.0.0 with CVE-2026-137940 and listed n
 ### 2026-12-23 · D20 · Procurement defaults
 
 Use one assigned team per case with multiple RFQs and immutable revisions. Enforce an exclusive closing instant, separate authorized opening and internal approval, no exchange-rate inference and no automatic commercial action. The initial policy opens technical and financial information together. These are development defaults pending D14, tested in the [acceptance report](TEST_RESULTS.md).
+
+### 2026-12-23 · D21 · Rate limits and release verification
+
+Use the network peer for rate limits by default. Production may select one known proxy that replaces X-Real-IP. This prevents all visitors sharing an address bucket behind a trusted edge without allowing arbitrary forwarding chains. Account limits remain independent of the network. Exercise the optional configuration and the default with [identity tests](../accounts/tests.py). Keep the scanner, mail and accessibility test tools separate from runtime dependencies. Use a non-delivering TLS sink and network-isolated scanner to test protocols without involving participants.
