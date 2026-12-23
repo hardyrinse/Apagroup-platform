@@ -28,3 +28,15 @@ Append dated decisions with ID, status, owner or source, reason, affected module
 ### 2026-12-19 · D17 · Implementation choice (engineering)
 
 After inspecting the documentation-only checkout, use Django 5.2 LTS on Python 3.12 with server-rendered templates, relational migrations, Django identity and a separate management-command worker. This implements D09 without a separate JavaScript framework or client API. PostgreSQL is the deployment target. SQLite IMMEDIATE transactions support a disposable local environment without external services. Store private file versions in the same transactional database for atomic local recovery. Separate public media. Use file mail in development. See [validation](TEST_RESULTS.md) for evidence and gaps.
+
+### 2026-12-23 · D18 · Release engineering
+
+Run the same image as a web server and separate job worker, with an explicit migration job. Keep the default rehearsal private and use PostgreSQL, external SMTP, a private scanner socket and a trusted TLS proxy for the production topology. See [deployment](DEPLOYMENT.md). This avoids duplicating releases for the web and worker processes.
+
+### 2026-12-23 · D19 · Media processing
+
+A fresh dependency check flagged Pillow 13.0.0 with CVE-2026-137940 and listed no fixed release. Replace the dependency with libvips through pyvips. Explicitly decode only JPEG or PNG, bound the pixel count, autorotate and resize, remove metadata and re-encode as WebP. Keep public editorial images separate from private document handling. The publication tests and the updated dependency check passed.
+
+### 2026-12-23 · D20 · Procurement defaults
+
+Use one assigned team per case with multiple RFQs and immutable revisions. Enforce an exclusive closing instant, separate authorized opening and internal approval, no exchange-rate inference and no automatic commercial action. The initial policy opens technical and financial information together. These are development defaults pending D14, tested in the [acceptance report](TEST_RESULTS.md).
