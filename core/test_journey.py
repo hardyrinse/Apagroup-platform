@@ -322,7 +322,7 @@ class ProcurementJourney(TestCase):
             self.assertFalse(message.attachments)
             self.assertNotIn("Sealed warranty", message.body)
             self.assertNotIn("restricted.txt", message.body)
-            self.assertIn(f"/{self.lang}/portal/", message.body)
+            self.assertTrue(message.body.endswith(f"/{self.lang}/operations/"))
         inbox = self.sessions[self.customer].get(f"/{self.lang}/operations/")
         self.assertContains(inbox, "Dossier clôturé" if self.lang == "fr" else "Case closed")
         self.assertNotContains(
