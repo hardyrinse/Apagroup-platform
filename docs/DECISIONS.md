@@ -24,3 +24,7 @@ Initial handover · 14 December 2026. “Required” records the owner’s brief
 ## Maintaining the record
 
 Append dated decisions with ID, status, owner or source, reason, affected modules, alternatives considered and verification. Link superseded entries rather than erasing them. Update the affected specification, code, tests and progress together. Record actual authorization separately from a proposed setting.
+
+### 2026-12-19 · D17 · Implementation choice (engineering)
+
+After inspecting the documentation-only checkout, use Django 5.2 LTS on Python 3.12 with server-rendered templates, relational migrations, Django identity and a separate management-command worker. This implements D09 without a separate JavaScript framework or client API. PostgreSQL is the deployment target. SQLite IMMEDIATE transactions support a disposable local environment without external services. Store private file versions in the same transactional database for atomic local recovery. Separate public media. Use file mail in development. See [validation](TEST_RESULTS.md) for evidence and gaps.
