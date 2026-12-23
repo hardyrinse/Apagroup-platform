@@ -1,6 +1,7 @@
 """Development is local-only. Deployment requires explicit settings and infrastructure."""
 
 import os
+from ipaddress import ip_address
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -15,7 +16,13 @@ if os.getenv("APA_ENV", "local") not in {"local", "production"}:
 PRODUCTION = os.getenv("APA_ENV", "local") == "production"
 DEBUG = os.getenv("APA_DEBUG") == "1" and not PRODUCTION
 SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8000").rstrip("/")
+TRUSTED_CLIENT_IP_PROXY = None
 if PRODUCTION:
+    if proxy := os.getenv("APA_CLIENT_IP_PROXY"):
+        try:
+            TRUSTED_CLIENT_IP_PROXY = ip_address(proxy)
+        except ValueError as exc:
+            raise ImproperlyConfigured("APA_CLIENT_IP_PROXY requires a single peer IP") from exc
     if urlsplit(SITE_URL).scheme != "https" or not os.getenv("PGDATABASE"):
         raise ImproperlyConfigured("Supply an HTTPS SITE_URL and PostgreSQL database")
     SECRET_KEY = os.environ["SECRET_KEY"]

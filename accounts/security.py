@@ -1,5 +1,8 @@
 """Short-lived credentials and abuse controls for browser authentication."""
 
+from ipaddress import ip_address
+
+from django.conf import settings
 from django.utils.crypto import salted_hmac
 from django.utils.http import url_has_allowed_host_and_scheme
 
@@ -17,10 +20,25 @@ def fingerprint(scope, value):
     return salted_hmac(scope, value, algorithm="sha256").hexdigest()
 
 
+def client_address(request):
+    """Trust one replacing proxy only. Reject chains, ports and IPv6 zone identifiers."""
+    peer = request.META.get("REMOTE_ADDR", "")
+    trusted = settings.TRUSTED_CLIENT_IP_PROXY
+    if trusted is not None:
+        value = request.META.get("HTTP_X_REAL_IP", "")
+        try:
+            if ip_address(peer) == trusted and "%" not in value:
+                address = ip_address(value)
+                return str(getattr(address, "ipv4_mapped", None) or address)
+        except ValueError:
+            pass
+    return peer
+
+
 def throttled(request, purpose, target, limit=8):
     """Share rolling sign-in limits across all web workers.
 
-    Use the server's peer address, never arbitrary forwarded headers. Keyed
+    Use the peer or a single proxy-validated address for the client. Keyed
     digests keep identifiers such as email addresses out of the rate table.
     """
     from datetime import timedelta
@@ -34,7 +52,7 @@ def throttled(request, purpose, target, limit=8):
     cutoff = now - timedelta(minutes=10)
     AttemptBucket.objects.filter(started__lte=cutoff).delete()
     checks = [
-        ("address", request.META.get("REMOTE_ADDR", ""), limit * 6),
+        ("address", client_address(request), limit * 6),
         ("target", target, limit),
     ]
     with transaction.atomic():

@@ -11,7 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods
 
-from accounts.security import throttled
+from accounts.security import client_address, throttled
 from core.i18n import tr
 from operations.services import audit, notify
 
@@ -129,7 +129,7 @@ def public(request, segment="", slug=None):
     elif section in ("contact", "partnerships"):
         form = ContactForm(request.POST if request.method == "POST" else None)
         if form.is_valid():
-            if throttled(request, "inquiries", request.META.get("REMOTE_ADDR", ""), limit=5):
+            if throttled(request, "inquiries", client_address(request), limit=5):
                 form.add_error(
                     None,
                     tr("Please try again in ten minutes.", "Veuillez réessayer dans dix minutes."),

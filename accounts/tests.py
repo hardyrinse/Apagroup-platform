@@ -1,18 +1,19 @@
 """T02 browser-level account lifecycle, privilege boundaries and session revocation."""
 
 import re
+from ipaddress import ip_address
 from urllib.parse import urlsplit
 
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.management import call_command
-from django.test import Client, TestCase, override_settings
+from django.test import Client, RequestFactory, TestCase, override_settings
 from django.utils import timezone
 
 from operations.models import AuditEvent, Delivery
 
 from .models import Challenge, Membership, Organization, Preference
-from .security import local_destination
+from .security import client_address, local_destination, throttled
 
 PASSWORD = "Dedicated-testing-credential!"
 EMAIL = "client@example.invalid"
@@ -287,3 +288,31 @@ class ClientOrganizations(TestCase):
         self.assertNotContains(self.client.get(path), "Coopérative")
         self.client.force_login(member("supplier", "vendor@example.invalid").user)
         self.assertEqual(self.client.get(path).status_code, 403)
+
+
+class ProxyLimitTests(TestCase):
+    def request(self, value, peer="192.0.2.10"):
+        return RequestFactory().get(
+            "/", REMOTE_ADDR=peer, HTTP_X_REAL_IP=value, HTTP_X_FORWARDED_FOR="192.0.2.11"
+        )
+
+    @override_settings(TRUSTED_CLIENT_IP_PROXY=None)
+    def test_direct_client_headers_ignored(self):
+        self.assertEqual(client_address(self.request("203.0.113.1")), "192.0.2.10")
+
+    @override_settings(TRUSTED_CLIENT_IP_PROXY=ip_address("192.0.2.10"))
+    def test_only_accept_a_single_ip_from_known_peer(self):
+        self.assertEqual(client_address(self.request("2001:db8::1", "192.0.2.2")), "192.0.2.2")
+        for value in ("", "unknown", "192.0.2.1:80", "192.0.2.1, 192.0.2.2", "fe80::1%eth0"):
+            self.assertEqual(client_address(self.request(value)), "192.0.2.10")
+        self.assertEqual(client_address(self.request("2001:db8:0::1")), "2001:db8::1")
+        self.assertEqual(client_address(self.request("::ffff:192.0.2.1")), "192.0.2.1")
+
+    @override_settings(TRUSTED_CLIENT_IP_PROXY=ip_address("192.0.2.10"))
+    def test_address_buckets_split_but_target_limit_is_shared(self):
+        first, second = self.request("192.0.2.1"), self.request("192.0.2.2")
+        for number in range(6):
+            self.assertFalse(throttled(first, "login", str(number), 1))
+        self.assertTrue(throttled(first, "login", "new", 1))
+        self.assertTrue(throttled(second, "login", "0", 1))
+        self.assertFalse(throttled(second, "login", "new", 1))
