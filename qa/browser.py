@@ -135,7 +135,7 @@ def mobile_connection(page, base):
         protocol.detach()
 
 
-def journey(page, base, data, lang):
+def journey(page, base, data, lang, check=lambda page, name: None):
     start = "/fr/demande/" if lang == "fr" else "/en/request/"
     page.goto(base + start + "?category=F04")
     page.locator("main a[href*='/accounts/register/']").click()
@@ -155,6 +155,7 @@ def journey(page, base, data, lang):
     link = next(line for line in body.splitlines() if line.startswith(base + "/"))
     assert link.startswith(base + "/")
     page.goto(link)
+    check(page, lang + " verification")
     page.fill('[name="code"]', re.search(r"\b[0-9]{6}\b", body)[0])
     for name in ("new_password1", "new_password2"):
         page.fill(f'[name="{name}"]', password)
@@ -162,6 +163,7 @@ def journey(page, base, data, lang):
     page.fill('[name="email"]', email_address)
     page.fill('[name="password"]', password)
     page.locator("main button[type=submit]").click()
+    check(page, lang + " request")
     expect(page.locator("[name=category]")).to_have_value("F04")
     for name, value in {
         "description": "24 ports, installation comprise",
@@ -185,13 +187,16 @@ def journey(page, base, data, lang):
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     page.locator("button[value=save]").click()
     expect(page.locator("main")).to_contain_text("24 ports, installation comprise")
+    check(page, lang + " draft")
     expect(page.locator("main")).to_contain_text("spec.txt")
     page.locator(".switch a").click()
     expect(page.locator("html")).to_have_attribute("lang", lang)
     page.check("[name=confirm]")
     page.locator("button[value=submit]").click()
     expect(page.locator("main")).to_contain_text(re.compile("APA-[A-F0-9]{16}"))
+    check(page, lang + " submission")
     page.goto(base + "/" + lang + "/portal/")
+    check(page, lang + " portal")
     page.locator('form[action$="/logout/"] button').click()
     assert page.url == base + "/" + lang + "/"
     print(
@@ -221,8 +226,16 @@ if __name__ == "__main__":
         )
         layouts(page, base)
         mobile_connection(page, base)
-        for locale in ("fr", "en"):
-            journey(page, base, Path(directory), locale)
+        if "--a11y" in sys.argv:
+            from qa.accessibility import check_page, public_samples
+
+            public_samples(page, base)
+            for locale, width in (("fr", 390), ("en", 1440)):
+                page.set_viewport_size({"width": width, "height": 900})
+                journey(page, base, Path(directory), locale, check_page)
+        else:
+            for locale in ("fr", "en"):
+                journey(page, base, Path(directory), locale)
         assert not errors, errors
         browser.close()
         manage("process_jobs")

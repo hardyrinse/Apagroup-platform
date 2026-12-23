@@ -46,10 +46,15 @@ jobs:
           python manage.py test
       - name: Restore and rerun procurement
         run: python -m qa.recovery
+      - name: Isolated SMTP and offline ClamAV integration
+        run: |
+          python -m qa.smtp
+          python -m qa.clamav
       - name: Browser end-to-end
         run: |
           python -m playwright install --with-deps chromium
-          python -m qa.browser
+          npm ci --prefix qa/a11y --ignore-scripts
+          python -m qa.browser --a11y
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -75,4 +80,5 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements-dev.txt
+      - run: npm audit --prefix qa/a11y
       - run: pip-audit -r requirements-dev.txt --no-deps --disable-pip

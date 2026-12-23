@@ -18,3 +18,5 @@ deploy/*
 !templates/
 !qa/
 **/__pycache__/
+
+qa/a11y/
