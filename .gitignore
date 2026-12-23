@@ -10,3 +10,4 @@ staticfiles/
 .coverage*
 test-results/
 node_modules/
+/deploy/wheels/*.whl

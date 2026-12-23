@@ -10,6 +10,8 @@ from django.core.exceptions import ImproperlyConfigured
 BASE_DIR = Path(__file__).resolve().parent.parent
 LOCAL_DIR = Path(os.environ.get("APA_DATA", BASE_DIR / ".local"))
 LOCAL_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+if os.getenv("APA_ENV", "local") not in {"local", "production"}:
+    raise ImproperlyConfigured("APA_ENV must be local or production")
 PRODUCTION = os.getenv("APA_ENV", "local") == "production"
 DEBUG = os.getenv("APA_DEBUG") == "1" and not PRODUCTION
 SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8000").rstrip("/")
@@ -17,7 +19,20 @@ if PRODUCTION:
     if urlsplit(SITE_URL).scheme != "https" or not os.getenv("PGDATABASE"):
         raise ImproperlyConfigured("Supply an HTTPS SITE_URL and PostgreSQL database")
     SECRET_KEY = os.environ["SECRET_KEY"]
-    ALLOWED_HOSTS = [urlsplit(SITE_URL).hostname]
+    origin = urlsplit(SITE_URL)
+    if (
+        not origin.hostname
+        or origin.username
+        or origin.password
+        or origin.path
+        or origin.query
+        or origin.fragment
+        or len(SECRET_KEY) < 50
+    ):
+        raise ImproperlyConfigured("Set a valid HTTPS origin and a strong SECRET_KEY")
+    ALLOWED_HOSTS = [origin.hostname]
+    if os.getenv("APA_TRUST_TLS_PROXY") == "1":
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = True
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = os.getenv("APA_HTTPS_SUBDOMAINS") == "1"
@@ -31,8 +46,14 @@ if PRODUCTION:
     EMAIL_HOST_PASSWORD = os.environ["EMAIL_HOST_PASSWORD"]
     DEFAULT_FROM_EMAIL = os.environ["DEFAULT_FROM_EMAIL"]
 else:
-    SECRET_KEY = "development-only-do-not-use-in-production"
-    ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]", "testserver", urlsplit(SITE_URL).hostname]
+    SECRET_KEY = os.getenv("SECRET_KEY", "development-only-do-not-use-in-production")
+    ALLOWED_HOSTS = [
+        "localhost",
+        "127.0.0.1",
+        "[::1]",
+        "testserver",
+        urlsplit(SITE_URL).hostname or "localhost",
+    ]
     EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
     EMAIL_FILE_PATH = LOCAL_DIR / "mail"
     DEFAULT_FROM_EMAIL = "APA Group <local@example.invalid>"

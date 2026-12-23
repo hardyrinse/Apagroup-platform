@@ -1,14 +1,13 @@
 """Bilingual publication workflow and archival checks T10."""
 
 from datetime import timedelta
-from io import BytesIO
 
+import pyvips
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import Client, TestCase
 from django.utils import timezone
-from PIL import Image as Raster
 
 from accounts.models import Membership, Organization
 from cases.models import Case
@@ -29,9 +28,8 @@ def session(role, org, username):
 
 
 def png():
-    stream = BytesIO()
-    Raster.new("RGB", (24, 24)).save(stream, format="PNG")
-    return SimpleUploadedFile("test.png", stream.getvalue(), content_type="image/png")
+    image = pyvips.Image.black(24, 24, bands=3)
+    return SimpleUploadedFile("test.png", image.pngsave_buffer(), content_type="image/png")
 
 
 class PublishingTests(TestCase):

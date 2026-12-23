@@ -57,6 +57,15 @@ jobs:
           path: test-results/*.png
       - name: Production security checks and static build
         run: python -m qa.release
+      - name: Build runtime image and verify production routes against PostgreSQL
+        env:
+          PGHOST: 127.0.0.1
+          PGUSER: postgres
+          PGDATABASE: apa_ci
+        run: |
+          python -m pip wheel --no-deps -r requirements.txt -w deploy/wheels
+          docker build -t apa-platform:ci .
+          docker run --rm --network host -e PGHOST -e PGUSER -e PGDATABASE apa-platform:ci python -m qa.production_smoke
   dependencies:
     runs-on: ubuntu-latest
     timeout-minutes: 10

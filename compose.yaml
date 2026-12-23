@@ -1,0 +1,58 @@
+# Loopback rehearsal only. Use a fresh project name for each independent database.
+x-app: &app
+  image: apa-platform:local
+  build: .
+  environment:
+    APA_ENV: local
+    SITE_URL: http://127.0.0.1:${APA_PORT:-8000}
+    PGDATABASE: apa
+    PGUSER: apa
+    PGHOST: db
+    PGPASSWORD: ${APA_DB_PASSWORD:?Set APA_DB_PASSWORD in the environment}
+    SECRET_KEY: ${APA_LOCAL_KEY:?Set APA_LOCAL_KEY in the environment}
+  volumes:
+    - local-data:/var/lib/apa
+  read_only: true
+  tmpfs:
+    - /tmp
+  security_opt:
+    - no-new-privileges:true
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_USER: apa
+      POSTGRES_DB: apa
+      POSTGRES_PASSWORD: ${APA_DB_PASSWORD:?Set APA_DB_PASSWORD in the environment}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "apa", "-d", "apa"]
+      interval: 3s
+      retries: 20
+  migrate:
+    <<: *app
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["python", "manage.py", "migrate", "--noinput"]
+  web:
+    <<: *app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${APA_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; assert urlopen('http://127.0.0.1:8000/healthz/',timeout=3).status == 200"]
+      interval: 5s
+      retries: 15
+  worker:
+    <<: *app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: ["python", "manage.py", "process_jobs", "--watch"]
+volumes:
+  postgres:
+  local-data:

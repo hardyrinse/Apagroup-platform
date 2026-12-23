@@ -1,8 +1,8 @@
 """Bilingual editorial workflow. Only reviewed snapshots can change public rows."""
 
-from io import BytesIO
 from uuid import uuid4
 
+import pyvips
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -14,8 +14,6 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.text import slugify
 from django.views.decorators.http import require_http_methods, require_safe
-from PIL import Image as Raster
-from PIL import ImageOps
 
 from core.i18n import tr
 from operations.services import audit
@@ -60,19 +58,20 @@ def normalized_image(upload):
     )
     if upload.size > 5 * 1024 * 1024:
         raise invalid
+    # Explicit raster decoders only. Never invoke a loader selected by a filename.
+    decoder = {
+        "image/jpeg": pyvips.Image.jpegload_buffer,
+        "image/png": pyvips.Image.pngload_buffer,
+    }.get(upload.content_type)
+    if decoder is None:
+        raise invalid
     try:
-        with Raster.open(upload, formats=["JPEG", "PNG"]) as source:
-            if (
-                source.width * source.height > 16_000_000
-                or upload.content_type != Raster.MIME[source.format]
-            ):
-                raise invalid
-            result = ImageOps.exif_transpose(source).convert("RGB")
-            result.thumbnail((1600, 1200))
-            output = BytesIO()
-            result.save(output, format="WEBP", quality=82)
-            return output.getvalue()
-    except (OSError, ValueError, Raster.DecompressionBombError, SyntaxError):
+        source = decoder(upload.read(), access="sequential", fail_on="error")
+        if source.width * source.height > 16_000_000:
+            raise invalid
+        result = source.autorot().thumbnail_image(1600, height=1200, size="down")
+        return result.webpsave_buffer(Q=82, keep="none")
+    except (pyvips.Error, ValueError, OSError):
         raise invalid from None
 
 
